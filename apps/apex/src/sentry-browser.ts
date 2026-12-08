@@ -1,3 +1,4 @@
+import { SENTRY_DATA_COLLECTION } from "@agent-paste/worker-runtime/sentry-data-collection";
 import * as Sentry from "@sentry/browser";
 
 export const APEX_CLIENT_CONFIG_PATH = "/__client/config.json";
@@ -41,20 +42,7 @@ async function loadAndInitSentry(fetcher: ConfigFetcher): Promise<void> {
       release: config.sentry?.release,
       attachStacktrace: false,
       traceLifecycle: "static",
-      dataCollection: {
-        userInfo: false,
-        cookies: false,
-        httpHeaders: {
-          request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-          response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-        },
-        urlQueryParams: false,
-        httpBodies: [],
-        databaseQueryData: false,
-        queues: false,
-        genAI: { inputs: false, outputs: false },
-        graphQL: { document: false, variables: false },
-      },
+      dataCollection: SENTRY_DATA_COLLECTION,
       integrations: [Sentry.browserTracingIntegration(), Sentry.browserSessionIntegration({ lifecycle: "route" })],
       tracesSampleRate: config.sentry?.tracesSampleRate ?? 1,
       propagateTraceparent: true,

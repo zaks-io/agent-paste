@@ -1,5 +1,6 @@
 import { type CloudflareOptions, httpServerIntegration, withStaticSpan } from "@sentry/cloudflare";
 import { sanitizeSentryLog } from "./logging.js";
+import { SENTRY_DATA_COLLECTION } from "./sentry-data-collection.js";
 import { sanitizeSentryEvent, sanitizeSentrySpan } from "./sentry-sanitize.js";
 
 export type SentryEnv = {
@@ -40,20 +41,7 @@ export function sentryOptions(env: SentryEnv, service: WorkerService): Cloudflar
     // Keep transaction-level redaction and service tags on the static trace format.
     traceLifecycle: "static",
     integrations: [httpServerIntegration({ maxRequestBodySize: "none" })],
-    dataCollection: {
-      userInfo: false,
-      cookies: false,
-      httpHeaders: {
-        request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-        response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-      },
-      urlQueryParams: false,
-      databaseQueryData: false,
-      queues: false,
-      graphQL: { document: false, variables: false },
-      httpBodies: [],
-      genAI: { inputs: false, outputs: false },
-    },
+    dataCollection: SENTRY_DATA_COLLECTION,
     enabled,
     // Binding fetches propagate in headers. Named MCP RPC uses traceServiceRequest.
     propagateTraceparent: true,

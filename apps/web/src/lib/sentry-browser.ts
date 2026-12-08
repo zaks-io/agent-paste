@@ -1,3 +1,4 @@
+import { SENTRY_DATA_COLLECTION } from "@agent-paste/worker-runtime/sentry-data-collection";
 import * as Sentry from "@sentry/tanstackstart-react";
 
 type RouterArg = Parameters<typeof Sentry.tanstackRouterBrowserTracingIntegration>[0];
@@ -23,20 +24,7 @@ export function initBrowserSentry(config: BrowserSentryConfig | undefined, route
       release: config?.release,
       attachStacktrace: false,
       traceLifecycle: "static",
-      dataCollection: {
-        userInfo: false,
-        cookies: false,
-        httpHeaders: {
-          request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-          response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
-        },
-        urlQueryParams: false,
-        httpBodies: [],
-        databaseQueryData: false,
-        queues: false,
-        genAI: { inputs: false, outputs: false },
-        graphQL: { document: false, variables: false },
-      },
+      dataCollection: SENTRY_DATA_COLLECTION,
       integrations: [
         Sentry.tanstackRouterBrowserTracingIntegration(router),
         Sentry.browserSessionIntegration({ lifecycle: "route" }),
