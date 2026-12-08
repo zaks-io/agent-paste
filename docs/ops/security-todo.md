@@ -92,8 +92,9 @@ of that finding, not a parser-only fix.
 [CVE-2026-112366](https://security.snyk.io/vuln/SNYK-JS-PICOMATCH-21248802)
 affects picomatch's repeated extglob parsing. No fixed upstream release exists
 as of 2026-11-01. Upstream PR #194 explicitly leaves `+(*a)` vulnerable.
-Independent bounded subprocess checks reproduced the attack in all three
-installed versions, 2.3.2, 4.0.4, and 4.0.7.
+Independent bounded subprocess checks reproduced the attack in 2.3.2, 4.0.4,
+and 4.0.7. dependency-cruiser 18 moved the last 4.0.4 consumer to 4.0.7, so
+the installed and patched versions are now 2.3.2 and 4.0.7.
 
 The exact pnpm patches reject parsed `+(...)` and `*(...)` extglobs with
 `SyntaxError` before regex compilation, including when callers disable

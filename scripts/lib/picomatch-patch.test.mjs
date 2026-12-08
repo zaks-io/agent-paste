@@ -99,9 +99,9 @@ function child(code, args) {
 }
 
 describe("installed picomatch repeated extglob mitigation", () => {
-  it("verifies all three hashes, registrations, both YAML graphs and actual installed copies", () => {
-    expect(verification.verifiedCopies).toHaveLength(3);
-    expect(Object.keys(verification.hashes)).toEqual(["2.3.2", "4.0.4", "4.0.7"]);
+  it("verifies both hashes, registrations, both YAML graphs and actual installed copies", () => {
+    expect(verification.verifiedCopies).toHaveLength(2);
+    expect(Object.keys(verification.hashes)).toEqual(["2.3.2", "4.0.7"]);
     expect(verification.allowedFindings).toHaveLength(12);
   });
 
@@ -241,7 +241,7 @@ describe("fail-closed picomatch verification", () => {
   it.each([
     ["patches/picomatch@2.3.2.patch", () => "changed"],
     ["pnpm-workspace.yaml", (text) => text.replace("  picomatch@4.0.7:", "  picomatch@9.0.0:")],
-    ["package.json", (text) => text.replace('"picomatch@4.0.4"', '"picomatch@9.0.0"')],
+    ["package.json", (text) => text.replace('"picomatch@4.0.7"', '"picomatch@9.0.0"')],
     ["pnpm-lock.yaml", (text) => text.replaceAll(picomatchKeys[0], "picomatch@2.3.2")],
     ["node_modules/.pnpm/lock.yaml", (text) => text.replaceAll(picomatchKeys[0], "picomatch@2.3.2")],
   ])("rejects altered patch registration or either YAML lock in %s", (file, change) => {
@@ -261,7 +261,7 @@ describe("fail-closed picomatch verification", () => {
   it("resolves every copy, including a second alias to a different installed parser", () => {
     const fixture = installedFixture();
     try {
-      expect(verifyPicomatchPatch(fixture.path).verifiedCopies).toHaveLength(3);
+      expect(verifyPicomatchPatch(fixture.path).verifiedCopies).toHaveLength(2);
       const original = fixture.directories.get(picomatchKeys[0]);
       const unpatched = join(fixture.path, "unpatched");
       cpSync(original, unpatched, { recursive: true });
@@ -272,7 +272,7 @@ describe("fail-closed picomatch verification", () => {
         version: picomatchKeys[0],
       };
       fixture.save();
-      expect(verifyPicomatchPatch(fixture.path).verifiedCopies).toHaveLength(4);
+      expect(verifyPicomatchPatch(fixture.path).verifiedCopies).toHaveLength(3);
       write(join(unpatched, "lib/parse.js"), "module.exports = () => {};\n");
       expect(() => verifyPicomatchPatch(fixture.path)).toThrow(/parser differs/);
     } finally {
@@ -287,7 +287,7 @@ describe("fail-closed picomatch verification", () => {
         join(fixture.path, "node_modules/.pnpm/picomatch@2.3.2/node_modules/picomatch/lib/parse.js"),
         "unreferenced",
       );
-      expect(verifyPicomatchPatch(fixture.path).verifiedCopies).toHaveLength(3);
+      expect(verifyPicomatchPatch(fixture.path).verifiedCopies).toHaveLength(2);
       write(join(fixture.directories.get(picomatchKeys[0]), "index.js"), "module.exports = () => true;\n");
       expect(() => verifyPicomatchPatch(fixture.path)).toThrow(/runtime differs/);
     } finally {
@@ -354,7 +354,7 @@ describe("exact picomatch Snyk disposition", () => {
   it.each([
     { id: "SNYK-JS-PICOMATCH-OTHER" },
     { name: "other" },
-    { version: "4.0.4" },
+    { version: "4.0.6" },
     { from: ["@agent-paste/evals@0.0.0", "picomatch@2.3.2"] },
     { from: picoFindings[0].finding.from.map((entry, i) => (i === 1 ? "@daytona/sdk@99.0.0" : entry)) },
     { from: picoFindings[0].finding.from.map((entry) => entry.split("@")[0]) },
