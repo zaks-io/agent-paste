@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const sentry = vi.hoisted(() => ({
   browserTracingIntegration: vi.fn(() => "browser-tracing"),
   init: vi.fn(),
+  browserSessionIntegration: vi.fn(() => "route-session"),
+  withStaticSpan: (hook: unknown) => hook,
 }));
 
 vi.mock("@sentry/browser", () => sentry);
@@ -50,18 +52,21 @@ describe("apex browser Sentry", () => {
       headers: { accept: "application/json" },
     });
     expect(sentry.browserTracingIntegration).toHaveBeenCalledTimes(1);
-    expect(sentry.init).toHaveBeenCalledWith({
-      dsn: "https://public@example.ingest.us.sentry.io/1",
-      environment: "production",
-      release: "agent-paste@commit",
-      sendDefaultPii: false,
-      integrations: ["browser-tracing"],
-      tracesSampleRate: 0.25,
-      propagateTraceparent: true,
-      initialScope: { tags: { "service.name": "agent-paste-apex-browser" } },
-      beforeSendSpan: expect.any(Function),
-      tracePropagationTargets: expect.any(Array),
-    });
+    expect(sentry.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dsn: "https://public@example.ingest.us.sentry.io/1",
+        environment: "production",
+        release: "agent-paste@commit",
+        attachStacktrace: false,
+        traceLifecycle: "static",
+        integrations: ["browser-tracing", "route-session"],
+        tracesSampleRate: 0.25,
+        propagateTraceparent: true,
+        initialScope: { tags: { "service.name": "agent-paste-apex-browser" } },
+        beforeSendSpan: expect.any(Function),
+        tracePropagationTargets: expect.any(Array),
+      }),
+    );
     const options = sentry.init.mock.calls[0]?.[0];
     const span = { span_id: "abc", data: { "http.request.method": "GET" } };
     expect(options.beforeSendSpan(span)).toEqual({

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const sentry = vi.hoisted(() => ({
   captureException: vi.fn(),
   init: vi.fn(),
+  browserSessionIntegration: vi.fn(() => "route-session"),
+  withStaticSpan: (hook: unknown) => hook,
   tanstackRouterBrowserTracingIntegration: vi.fn(() => "router-integration"),
 }));
 

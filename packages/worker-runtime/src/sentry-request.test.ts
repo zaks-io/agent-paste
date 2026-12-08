@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import * as Sentry from "@sentry/cloudflare";
+import { wrapRequestHandler } from "@sentry/cloudflare/request";
 import { describe, expect, it } from "vitest";
 import { sentryOptions } from "./sentry.js";
 import { traceServiceRequest } from "./sentry-request.js";
@@ -14,7 +15,6 @@ function options(service: "mcp" | "api") {
   return {
     ...sentryOptions({ SENTRY_DSN: DSN, SENTRY_RELEASE: "release-sha", AGENT_PASTE_ENV: "preview" }, service),
     defaultIntegrations: false as const,
-    skipOpenTelemetrySetup: true,
     transport: () => ({ send: async () => ({ statusCode: 200 }), flush: async () => true }),
   };
 }
@@ -29,7 +29,7 @@ describe("service request tracing with the pinned SDK", () => {
     });
     let forwardedTrace = "";
     let responseTrace = "";
-    await Sentry.wrapRequestHandler({ options: options("mcp"), request, context: undefined }, async () => {
+    await wrapRequestHandler({ options: options("mcp"), request, context: undefined }, async () => {
       return traceServiceRequest(
         new Request("https://agent-paste.internal/v1/artifacts", { headers: { "x-request-id": "request-id" } }),
         "MCP artifacts.list",
@@ -41,19 +41,16 @@ describe("service request tracing with the pinned SDK", () => {
             `00-${TRACE_ID}-${forwardedTrace.split("-")[1]}-0${sampled}`,
           );
           expect(forwarded.headers.get("baggage")).toContain("sentry-release=release-sha");
-          return Sentry.wrapRequestHandler(
-            { options: options("api"), request: forwarded, context: undefined },
-            async () => {
-              const span = Sentry.getActiveSpan();
-              assert.ok(span);
-              const json = Sentry.spanToJSON(span);
-              expect(json.trace_id).toBe(TRACE_ID);
-              expect(json.parent_span_id).toBe(forwardedTrace.split("-")[1]);
-              responseTrace = Sentry.getTraceData()["sentry-trace"] ?? "";
-              expect(responseTrace.split("-")[2]).toBe(sampled);
-              return Response.json({ ok: true });
-            },
-          );
+          return wrapRequestHandler({ options: options("api"), request: forwarded, context: undefined }, async () => {
+            const span = Sentry.getActiveSpan();
+            assert.ok(span);
+            const json = Sentry.spanToStaticSpanJSON(span);
+            expect(json.trace_id).toBe(TRACE_ID);
+            expect(json.parent_span_id).toBe(forwardedTrace.split("-")[1]);
+            responseTrace = Sentry.getTraceData()["sentry-trace"] ?? "";
+            expect(responseTrace.split("-")[2]).toBe(sampled);
+            return Response.json({ ok: true });
+          });
         },
       );
     });

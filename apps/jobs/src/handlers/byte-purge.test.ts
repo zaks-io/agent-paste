@@ -27,7 +27,7 @@ describe("handleBytePurgeBatch", () => {
     const failedRetry = vi.fn(() => {
       const span = Sentry.getActiveSpan();
       if (!span) throw new Error("active_span_missing");
-      expect(Sentry.spanToJSON(span)).toMatchObject({
+      expect(Sentry.spanToStaticSpanJSON(span)).toMatchObject({
         trace_id: traceA,
         parent_span_id: parent,
         status: "internal_error",
@@ -42,7 +42,6 @@ describe("handleBytePurgeBatch", () => {
         dsn: "https://public@example.ingest.sentry.io/1",
         tracesSampleRate: 1,
         defaultIntegrations: [],
-        skipOpenTelemetrySetup: true,
         transport: () => ({ send: async () => ({ statusCode: 200 }), flush: async () => true }),
       }),
       {
@@ -52,7 +51,7 @@ describe("handleBytePurgeBatch", () => {
               async list() {
                 const span = Sentry.getActiveSpan();
                 if (!span) throw new Error("active_span_missing");
-                expect(Sentry.spanToJSON(span)).toMatchObject({ trace_id: traceB, parent_span_id: parent });
+                expect(Sentry.spanToStaticSpanJSON(span)).toMatchObject({ trace_id: traceB, parent_span_id: parent });
                 return { objects: [], truncated: false };
               },
               delete: async () => {},

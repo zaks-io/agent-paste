@@ -57,6 +57,11 @@ real cross-origin HTTP redirects, glob cancellation during directory traversal,
 Sentry source-map file discovery, and the minimatch globstar-parent pattern
 budget in both consumers.
 
+Sentry 11 discovers source maps through `@sentry/bundler-plugins`. The scoped
+glob and minimatch pins now follow that consumer's required minimum versions,
+14.0.3 and 11.0.2. The prior Sentry bundler path was removed. Regression tests
+check source-map discovery and cancellation with the installed versions.
+
 The temporary age exceptions for follow-redirects 1.16.2, glob 14.0.2,
 minimatch 11.0.1, path-scurry 3.0.0, and @isaacs/nonrecursive-glob-match 1.0.1
 were removed after the releases cleared the seven-day delay.

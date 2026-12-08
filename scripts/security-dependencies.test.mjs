@@ -24,7 +24,7 @@ function consumerDependency(workspace, chain) {
 
 const shell = consumerDependency("apps/evals", ["@daytona/sdk", "shell-quote"]);
 const seroval = consumerDependency("apps/web", ["@tanstack/react-router", "@tanstack/router-core", "seroval"]);
-const sentryGlobChain = ["@sentry/tanstackstart-react", "@sentry/vite-plugin", "@sentry/bundler-plugin-core", "glob"];
+const sentryGlobChain = ["@sentry/tanstackstart-react", "@sentry/bundler-plugins", "glob"];
 const { glob } = consumerDependency("apps/web", sentryGlobChain);
 const { Minimatch } = consumerDependency("apps/web", [...sentryGlobChain, "minimatch"]);
 const strykerMinimatch = consumerDependency("packages/billing", ["@stryker-mutator/core", "minimatch"]);

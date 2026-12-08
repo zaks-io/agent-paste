@@ -15,7 +15,6 @@ async function inWorker(run: () => Promise<void> | void): Promise<void> {
       environment: "test",
       tracesSampleRate: 1,
       defaultIntegrations: [],
-      skipOpenTelemetrySetup: true,
       transport: () => ({ send: async () => ({ statusCode: 200 }), flush: async () => true }),
     }),
     {
@@ -41,7 +40,7 @@ async function inWorker(run: () => Promise<void> | void): Promise<void> {
 function activeSpan() {
   const span = Sentry.getActiveSpan();
   if (!span) throw new Error("active_span_missing");
-  return Sentry.spanToJSON(span);
+  return Sentry.spanToStaticSpanJSON(span);
 }
 
 describe("queue trace propagation", () => {

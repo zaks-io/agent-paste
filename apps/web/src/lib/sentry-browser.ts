@@ -21,15 +21,36 @@ export function initBrowserSentry(config: BrowserSentryConfig | undefined, route
       dsn,
       environment: config?.environment ?? "unknown",
       release: config?.release,
-      sendDefaultPii: false,
-      integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
+      attachStacktrace: false,
+      traceLifecycle: "static",
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: {
+          request: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
+          response: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
+        },
+        urlQueryParams: false,
+        httpBodies: [],
+        databaseQueryData: false,
+        queues: false,
+        genAI: { inputs: false, outputs: false },
+        graphQL: { document: false, variables: false },
+      },
+      integrations: [
+        Sentry.tanstackRouterBrowserTracingIntegration(router),
+        Sentry.browserSessionIntegration({ lifecycle: "route" }),
+      ],
       // Same rate the Worker uses. Head-based sampling means a client-initiated
       // navigation trace is decided here and inherited by the Worker, so a lower
       // browser rate would silently drop server legs of those traces.
       tracesSampleRate: config?.tracesSampleRate ?? 1,
       propagateTraceparent: true,
       initialScope: { tags: { "service.name": SERVICE_NAME } },
-      beforeSendSpan: (span) => ({ ...span, data: { ...span.data, "service.name": SERVICE_NAME } }),
+      beforeSendSpan: Sentry.withStaticSpan((span) => ({
+        ...span,
+        data: { ...span.data, "service.name": SERVICE_NAME },
+      })),
       tracePropagationTargets: [
         /^\/(?!\/)/,
         /^https:\/\/(?:api|upload)\.(?:preview\.)?agent-paste\.sh\//,
