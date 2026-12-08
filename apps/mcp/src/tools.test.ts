@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import type { McpScope } from "@agent-paste/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { callMcpTool } from "./tools.js";
@@ -184,7 +185,9 @@ describe("callMcpTool", () => {
     const result = await callMcpTool("list_artifacts", {}, auth, { api, upload, tokenSub: "token-read" });
     expect(result).toEqual({ ok: true, result: listBody });
     expect(api.fetchMcp).toHaveBeenCalledTimes(1);
-    expect(new URL((api.fetchMcp.mock.calls[0]?.[0] as Request).url).pathname).toBe("/v1/artifacts");
+    const listRequest = api.fetchMcp.mock.calls[0]?.[0];
+    assert.ok(listRequest instanceof Request);
+    expect(new URL(listRequest.url).pathname).toBe("/v1/artifacts");
   });
 
   it("returns whoami results from the API binding", async () => {
@@ -545,7 +548,9 @@ describe("callMcpTool", () => {
       expect(result.result).toMatchObject({ url: "https://0123456789abcdef0123456789abcdef.agent-paste.link/" });
     }
     // Publishes under the existing artifact + base revision, preserving the base title.
-    const createBody = (await (upload.fetchMcp.mock.calls[0]?.[0] as Request).json()) as {
+    const createRequest = upload.fetchMcp.mock.calls[0]?.[0];
+    assert.ok(createRequest instanceof Request);
+    const createBody = (await createRequest.json()) as {
       artifact_id: string;
       base_revision_id: string;
       title: string;

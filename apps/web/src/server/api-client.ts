@@ -54,9 +54,10 @@ async function dispatch(input: string, init: RequestInit): Promise<Response> {
   const timeoutSignal = AbortSignal.timeout(API_FETCH_TIMEOUT_MS);
   const signal = init.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal;
   const requestInit = { ...init, signal };
-  if (env.API) {
+  const api = env.API;
+  if (api) {
     return traceServiceRequest(new Request(input, requestInit), `${init.method ?? "GET"} API`, (request) =>
-      env.API!.fetch(request),
+      api.fetch(request),
     );
   }
   return fetch(input, requestInit);

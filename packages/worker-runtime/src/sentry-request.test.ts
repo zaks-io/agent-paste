@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import * as Sentry from "@sentry/cloudflare";
 import { describe, expect, it } from "vitest";
 import { sentryOptions } from "./sentry.js";
@@ -44,8 +45,8 @@ describe("service request tracing with the pinned SDK", () => {
             { options: options("api"), request: forwarded, context: undefined },
             async () => {
               const span = Sentry.getActiveSpan();
-              expect(span).toBeDefined();
-              const json = Sentry.spanToJSON(span!);
+              assert.ok(span);
+              const json = Sentry.spanToJSON(span);
               expect(json.trace_id).toBe(TRACE_ID);
               expect(json.parent_span_id).toBe(forwardedTrace.split("-")[1]);
               responseTrace = Sentry.getTraceData()["sentry-trace"] ?? "";

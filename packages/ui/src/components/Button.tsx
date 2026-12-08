@@ -1,8 +1,6 @@
 import type { ButtonHTMLAttributes, Ref } from "react";
 import { type ButtonSize, type ButtonVariant, buttonClasses } from "./buttonClasses";
 
-export type { ButtonSize, ButtonVariant } from "./buttonClasses";
-
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;

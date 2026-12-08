@@ -71,14 +71,11 @@ describe("__root route head", () => {
   });
 });
 
-it.each([
-  null,
-  undefined,
-  "<script>alert(1)</script>",
-  { reason: "failed" },
-  new Error("failure"),
-])("renders the error boundary safely for a thrown value: %j", (error) => {
-  const html = renderToStaticMarkup(Route.errorComponent({ error }));
-  expect(html).toContain('<html lang="en">');
-  expect(html).not.toContain("<script>");
-});
+it.each([null, undefined, "<script>alert(1)</script>", { reason: "failed" }, new Error("failure")])(
+  "renders the error boundary safely for a thrown value: %j",
+  (error) => {
+    const html = renderToStaticMarkup(Route.errorComponent({ error }));
+    expect(html).toContain('<html lang="en">');
+    expect(html).not.toContain("<script>");
+  },
+);

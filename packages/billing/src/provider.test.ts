@@ -136,7 +136,7 @@ describe("BillingProvider adapters", () => {
     expect(result.url).toBe("https://checkout.stripe.com/c/session_1");
     const call = calls[0];
     expect(call?.url).toBe("https://api.stripe.com/v1/checkout/sessions");
-    expect((call?.init.headers as Record<string, string>)["Idempotency-Key"]).toBe("idem-checkout");
+    expect(new Headers(call?.init.headers).get("Idempotency-Key")).toBe("idem-checkout");
     const body = String(call?.init.body);
     expect(body).toContain("metadata%5Bworkspace_id%5D=ws-1");
     expect(body).toContain("subscription_data%5Bmetadata%5D%5Bworkspace_id%5D=ws-1");

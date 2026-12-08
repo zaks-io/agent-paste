@@ -55,7 +55,7 @@ export class ArtifactLiveHub {
   }
 
   async publishRevision(
-    revision: LiveUpdateRevisionNotice,
+    _revision: LiveUpdateRevisionNotice,
     artifactId: ArtifactId,
     resign: (connection: LiveConnection) => Promise<LiveUpdatePointer | null>,
   ): Promise<void> {

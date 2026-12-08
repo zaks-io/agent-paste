@@ -47,7 +47,7 @@ export function localRevisions(state: LocalState): Entities["revisions"] {
     },
     async publish(input) {
       const revision = state.revisions.get(input.revisionId);
-      if (!revision || revision.status !== "draft") {
+      if (revision?.status !== "draft") {
         return false;
       }
       revision.status = "published";

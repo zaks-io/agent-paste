@@ -1,7 +1,14 @@
+import assert from "node:assert/strict";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cachedLookup, cachedNegativeLookup, cacheKeyForSecret } from "./index";
 
 const MEMORY_CACHE_MAX_ENTRIES = 1000;
+
+function keyAt(keys: string[], index: number): string {
+  const key = keys[index];
+  assert.ok(key, `Missing generated key at index ${index}`);
+  return key;
+}
 
 describe("auth helpers", () => {
   afterEach(() => {
@@ -33,7 +40,9 @@ describe("auth helpers", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(edgeCache.put).toHaveBeenCalledTimes(1);
-    const [, response] = edgeCache.put.mock.calls[0]!;
+    const call = edgeCache.put.mock.calls[0];
+    assert.ok(call);
+    const [, response] = call;
     const cacheControl = response.headers.get("cache-control") ?? "";
     expect(cacheControl).not.toMatch(/\bprivate\b/);
     expect(cacheControl).toMatch(/\bmax-age=60\b/);
@@ -146,7 +155,7 @@ describe("auth helpers", () => {
     const newestLookupCalls: number[] = [];
     await cachedNegativeLookup({
       namespace,
-      key: keys[keyCount - 1]!,
+      key: keyAt(keys, keyCount - 1),
       ttlSeconds: 60,
       lookup: async () => {
         newestLookupCalls.push(1);
@@ -159,7 +168,7 @@ describe("auth helpers", () => {
     const boundaryLookupCalls: number[] = [];
     await cachedNegativeLookup({
       namespace,
-      key: keys[firstRetainedIndex]!,
+      key: keyAt(keys, firstRetainedIndex),
       ttlSeconds: 60,
       lookup: async () => {
         boundaryLookupCalls.push(1);
@@ -171,7 +180,7 @@ describe("auth helpers", () => {
     const oldestLookupCalls: number[] = [];
     await cachedNegativeLookup({
       namespace,
-      key: keys[0]!,
+      key: keyAt(keys, 0),
       ttlSeconds: 60,
       lookup: async () => {
         oldestLookupCalls.push(1);
@@ -200,7 +209,7 @@ describe("auth helpers", () => {
     const evictedLookupCalls: number[] = [];
     await cachedNegativeLookup({
       namespace,
-      key: keys[0]!,
+      key: keyAt(keys, 0),
       ttlSeconds: 60,
       lookup: async () => {
         evictedLookupCalls.push(1);
@@ -212,7 +221,7 @@ describe("auth helpers", () => {
     const retainedLookupCalls: number[] = [];
     await cachedNegativeLookup({
       namespace,
-      key: keys[MEMORY_CACHE_MAX_ENTRIES - 1]!,
+      key: keyAt(keys, MEMORY_CACHE_MAX_ENTRIES - 1),
       ttlSeconds: 60,
       lookup: async () => {
         retainedLookupCalls.push(1);

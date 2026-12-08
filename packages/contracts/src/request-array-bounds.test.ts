@@ -10,7 +10,7 @@ import { mcpToolInputSchemas } from "./mcp/tool-schemas.js";
 import { requestSchemas } from "./routes/request-schemas.js";
 import { CreateUploadSessionRequest } from "./uploadSessions.js";
 
-// Array caps must be enforced before items are validated. Zod 4.6.6 does that in
+// Array caps must be enforced before items are validated. Zod 4.6.7 does that in
 // capSize, so an oversized list costs one issue instead of one parse per item.
 // Every array reachable from an external request therefore needs a finite, small maximum.
 const MAX_REQUEST_ARRAY_ITEMS = 100;
@@ -50,7 +50,7 @@ function schemaDef(schema: unknown, path: string): SchemaDef {
   return def;
 }
 
-// Zod 4.6.6 sizeCaps keeps only a leading run of size checks and stops at the first other check.
+// Zod 4.6.7 sizeCaps keeps only a leading run of size checks and stops at the first other check.
 const leadingSizeCheck = /_(?:length|size)$|_equals$/;
 
 function arrayMaximum(schema: z.ZodArray): unknown {

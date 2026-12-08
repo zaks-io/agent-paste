@@ -825,60 +825,60 @@ describe("cli command dispatch", () => {
     }
   });
 
-  it.each([
-    artifactUrl,
-    "01234-56789-abcde-fghjd",
-  ])("revises by %s with an explicit title without requiring an Agent View read", async (reference) => {
-    mockStdout();
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-cli-"));
-    try {
-      await fs.writeFile(path.join(root, "index.html"), "<h1>Hello</h1>");
-      const getAgentView = vi.fn();
-      const create = vi.fn().mockResolvedValue({
-        upload_session_id: uploadSessionId,
-        artifact_id: artifactId,
-        revision_id: revisionId,
-        status: "pending",
-        expires_at: "2026-01-01T00:00:00.000Z",
-        files: [{ status: "reused", path: "index.html" }],
-      });
-      const client = fakeClient({
-        artifacts: { getAgentView },
-        uploadSessions: {
-          create,
-          finalize: vi.fn().mockResolvedValue({
-            upload_session_id: uploadSessionId,
-            artifact_id: artifactId,
-            revision_id: revisionId,
-            status: "draft",
-            title: "Renamed",
-            entrypoint: "index.html",
-            file_count: 1,
-            size_bytes: 14,
-          }),
-        },
-        revisions: {
-          publish: vi.fn().mockResolvedValue({
-            artifact_id: artifactId,
-            revision_id: revisionId,
-            title: "Renamed",
-            url: artifactUrl,
-            expires_at: "2026-02-01T00:00:00.000Z",
-          }),
-        },
-      });
+  it.each([artifactUrl, "01234-56789-abcde-fghjd"])(
+    "revises by %s with an explicit title without requiring an Agent View read",
+    async (reference) => {
+      mockStdout();
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-cli-"));
+      try {
+        await fs.writeFile(path.join(root, "index.html"), "<h1>Hello</h1>");
+        const getAgentView = vi.fn();
+        const create = vi.fn().mockResolvedValue({
+          upload_session_id: uploadSessionId,
+          artifact_id: artifactId,
+          revision_id: revisionId,
+          status: "pending",
+          expires_at: "2026-01-01T00:00:00.000Z",
+          files: [{ status: "reused", path: "index.html" }],
+        });
+        const client = fakeClient({
+          artifacts: { getAgentView },
+          uploadSessions: {
+            create,
+            finalize: vi.fn().mockResolvedValue({
+              upload_session_id: uploadSessionId,
+              artifact_id: artifactId,
+              revision_id: revisionId,
+              status: "draft",
+              title: "Renamed",
+              entrypoint: "index.html",
+              file_count: 1,
+              size_bytes: 14,
+            }),
+          },
+          revisions: {
+            publish: vi.fn().mockResolvedValue({
+              artifact_id: artifactId,
+              revision_id: revisionId,
+              title: "Renamed",
+              url: artifactUrl,
+              expires_at: "2026-02-01T00:00:00.000Z",
+            }),
+          },
+        });
 
-      await main(["publish", root, "--artifact-id", reference, "--title", "Renamed"], client);
+        await main(["publish", root, "--artifact-id", reference, "--title", "Renamed"], client);
 
-      expect(getAgentView).not.toHaveBeenCalled();
-      expect(create).toHaveBeenCalledWith(
-        expect.objectContaining({ artifact_id: reference, title: "Renamed" }),
-        expect.stringMatching(/^cli_publish_/),
-      );
-    } finally {
-      await removePublishFixture(root);
-    }
-  });
+        expect(getAgentView).not.toHaveBeenCalled();
+        expect(create).toHaveBeenCalledWith(
+          expect.objectContaining({ artifact_id: reference, title: "Renamed" }),
+          expect.stringMatching(/^cli_publish_/),
+        );
+      } finally {
+        await removePublishFixture(root);
+      }
+    },
+  );
 
   it("self-heals when finalize collapses a base-unusable error to invalid_request", async () => {
     // The base-* repository kinds reach the wire as code `invalid_request` with the kind
@@ -1026,37 +1026,37 @@ describe("cli command dispatch", () => {
     }
   });
 
-  it.each([
-    artifactUrl,
-    "01234-56789-abcde-fghjd",
-  ])("pull %s writes the file body to stdout, and --quiet does not suppress it", async (reference) => {
-    const body = "line one\nline two\n";
-    const contentUrl = "https://content.example.test/v/demo/notes.md";
-    const readFile = vi.fn().mockResolvedValue({
-      path: "notes.md",
-      sha256: "b".repeat(64),
-      size_bytes: body.length,
-      content_type: "text/markdown",
-      is_binary: false,
-      body,
-    });
-    const getAgentView = vi.fn().mockResolvedValue(pullView("notes.md", contentUrl));
-    const client = fakeClient({ artifacts: { getAgentView, getRevisionAgentView: vi.fn(), readFile } });
+  it.each([artifactUrl, "01234-56789-abcde-fghjd"])(
+    "pull %s writes the file body to stdout, and --quiet does not suppress it",
+    async (reference) => {
+      const body = "line one\nline two\n";
+      const contentUrl = "https://content.example.test/v/demo/notes.md";
+      const readFile = vi.fn().mockResolvedValue({
+        path: "notes.md",
+        sha256: "b".repeat(64),
+        size_bytes: body.length,
+        content_type: "text/markdown",
+        is_binary: false,
+        body,
+      });
+      const getAgentView = vi.fn().mockResolvedValue(pullView("notes.md", contentUrl));
+      const client = fakeClient({ artifacts: { getAgentView, getRevisionAgentView: vi.fn(), readFile } });
 
-    const stdout = mockStdout();
-    await main(["pull", reference, "notes.md"], client);
-    expect(stdoutValues(stdout).join("")).toBe(body);
-    expect(getAgentView).toHaveBeenCalledWith(reference);
-    expect(readFile).toHaveBeenCalledWith(artifactId, "notes.md", revisionId);
-    stdout.mockRestore();
+      const stdout = mockStdout();
+      await main(["pull", reference, "notes.md"], client);
+      expect(stdoutValues(stdout).join("")).toBe(body);
+      expect(getAgentView).toHaveBeenCalledWith(reference);
+      expect(readFile).toHaveBeenCalledWith(artifactId, "notes.md", revisionId);
+      stdout.mockRestore();
 
-    // The body IS the result (cat-like), so --quiet must not suppress it — otherwise
-    // `pull … --quiet > file` writes an empty file.
-    const quietStdout = mockStdout();
-    await main(["pull", reference, "notes.md", "--quiet"], client);
-    expect(stdoutValues(quietStdout).join("")).toBe(body);
-    quietStdout.mockRestore();
-  });
+      // The body IS the result (cat-like), so --quiet must not suppress it — otherwise
+      // `pull … --quiet > file` writes an empty file.
+      const quietStdout = mockStdout();
+      await main(["pull", reference, "notes.md", "--quiet"], client);
+      expect(stdoutValues(quietStdout).join("")).toBe(body);
+      quietStdout.mockRestore();
+    },
+  );
 
   it("pull rejects a local destination where a remote Artifact path is required", async () => {
     const readFile = vi.fn();
@@ -1223,6 +1223,7 @@ describe("cli command dispatch", () => {
       { json: false, quiet: false },
       {
         load: async () => storedCredential(),
+        now: new Date("2026-11-30T00:00:00.000Z"),
         delete: remove,
         client: fakeClient({ apiKeys: { revokeCurrent } }),
       },
@@ -1244,6 +1245,7 @@ describe("cli command dispatch", () => {
       { json: false, quiet: false },
       {
         load: async () => storedCredential(),
+        now: new Date("2026-11-30T00:00:00.000Z"),
         delete: remove,
         warn: (message) => warnings.push(message),
         client: fakeClient({

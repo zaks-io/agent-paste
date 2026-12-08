@@ -315,14 +315,15 @@ describe("docs pages", () => {
   // (paragraph/list/ordered/code/table/note/links) without a synthetic fixture,
   // since the corpus uses all of them. (Page titles are registry-driven structure,
   // not free-form marketing copy, so asserting them is a twin/contract check.)
-  it.each(
-    docsPagesForBilling(false).map((page) => [page.slug, page.title] as const),
-  )("prerenders /docs/%s with its title and Markdown twin", (slug, title) => {
-    const body = renderPage(`/docs/${slug}`);
-    expect(body).toContain(title);
-    expect(body).toContain(`href="/docs/${slug}.md"`);
-    expect(body).toContain("<main");
-  });
+  it.each(docsPagesForBilling(false).map((page) => [page.slug, page.title] as const))(
+    "prerenders /docs/%s with its title and Markdown twin",
+    (slug, title) => {
+      const body = renderPage(`/docs/${slug}`);
+      expect(body).toContain(title);
+      expect(body).toContain(`href="/docs/${slug}.md"`);
+      expect(body).toContain("<main");
+    },
+  );
 });
 
 describe("legal pages", () => {

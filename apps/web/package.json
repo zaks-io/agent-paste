@@ -25,29 +25,29 @@
     "@agent-paste/worker-runtime": "workspace:*",
     "@sentry/cloudflare": "^10.57.0",
     "@sentry/tanstackstart-react": "^10.57.0",
-    "@tanstack/react-query": "^5.100.14",
-    "@tanstack/react-router": "^1.170.41",
-    "@tanstack/react-router-ssr-query": "^1.167.1",
+    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-router": "1.170.41",
+    "@tanstack/react-router-ssr-query": "^1.167.3",
     "@tanstack/react-start": "^1.168.60",
     "@workos/authkit-tanstack-react-start": "^0.8.3",
     "lucide-react": "^0.475.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@agent-paste/ui": "workspace:*",
-    "@cloudflare/vite-plugin": "^1.38.0",
+    "@cloudflare/vite-plugin": "^1.70.2",
     "@cloudflare/workers-types": "^4.20260521.1",
-    "@tailwindcss/vite": "^4.1.7",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.0",
     "jsdom": "^26.1.0",
     "typescript": "catalog:",
     "vite": "^7.3.7",
     "vitest": "catalog:",
-    "wrangler": "^4.94.0"
+    "wrangler": "^4.169.1"
   }
 }

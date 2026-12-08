@@ -126,27 +126,28 @@ describe("installed picomatch repeated extglob mitigation", () => {
     );
   });
 
-  it.each(
-    verification.verifiedCopies,
-  )("preserves ordinary, negate, optional and single-choice patterns through %s", (directory) => {
-    const pico = createRequire(join(directory, "package.json"))(directory);
-    for (const [pattern, input, match] of [
-      ["**/*.{js,ts}", "src/index.ts", true],
-      ["src/**/test?.js", "src/a/test1.js", true],
-      ["!*.test.js", "index.js", true],
-      ["!*.test.js", "index.test.js", false],
-      ["!(foo).js", "bar.js", true],
-      ["!(foo).js", "foo.js", false],
-      ["?(foo).js", ".js", true],
-      ["?(foo).js", "foo.js", true],
-      ["@(foo|bar).js", "bar.js", true],
-      ["@(foo|bar).js", "baz.js", false],
-      ["[ab]?.js", "a1.js", true],
-      ["\\+\\(foo\\)", "+(foo)", true],
-    ])
-      expect(pico(pattern, { dot: true })(input), `${pattern} ${input}`).toBe(match);
-    expect(pico("+(a)", { noext: true })("+(a)")).toBe(true);
-  });
+  it.each(verification.verifiedCopies)(
+    "preserves ordinary, negate, optional and single-choice patterns through %s",
+    (directory) => {
+      const pico = createRequire(join(directory, "package.json"))(directory);
+      for (const [pattern, input, match] of [
+        ["**/*.{js,ts}", "src/index.ts", true],
+        ["src/**/test?.js", "src/a/test1.js", true],
+        ["!*.test.js", "index.js", true],
+        ["!*.test.js", "index.test.js", false],
+        ["!(foo).js", "bar.js", true],
+        ["!(foo).js", "foo.js", false],
+        ["?(foo).js", ".js", true],
+        ["?(foo).js", "foo.js", true],
+        ["@(foo|bar).js", "bar.js", true],
+        ["@(foo|bar).js", "baz.js", false],
+        ["[ab]?.js", "a1.js", true],
+        ["\\+\\(foo\\)", "+(foo)", true],
+      ])
+        expect(pico(pattern, { dot: true })(input), `${pattern} ${input}`).toBe(match);
+      expect(pico("+(a)", { noext: true })("+(a)")).toBe(true);
+    },
+  );
 
   it.each([
     { workspace: ".", chain: ["jscpd", "@jscpd/finder", "fast-glob"] },

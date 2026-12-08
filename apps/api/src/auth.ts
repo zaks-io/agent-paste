@@ -92,7 +92,7 @@ export function createApiAuthResolvers(): AuthResolvers {
         contract.id === CLI_KEY_MINT_ROUTE_ID
           ? await db.ensureWebMember({ workosUserId: identity.workos_user_id, email: identity.email })
           : await db.getWebMemberByWorkOsUserId({ workosUserId: identity.workos_user_id });
-      if (!actor || actor.type !== "member" || !actor.workspace_id) {
+      if (actor?.type !== "member" || !actor.workspace_id) {
         return { ok: false, code: "forbidden" } as const;
       }
       return { ok: true, principal: { kind: "workos_access_token", identity, actor } } as const;

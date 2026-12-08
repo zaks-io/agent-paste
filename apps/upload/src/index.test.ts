@@ -273,94 +273,94 @@ describe("upload worker", () => {
     await expect(response.json()).resolves.toMatchObject({ error: { code: "forbidden" } });
   });
 
-  it.each([
-    ["api key", undefined] as const,
-    ["MCP member", "read"] as const,
-  ])("replays cached idempotent %s create before rate limits", async (_label, mcpScope) => {
-    const session: UploadSessionRecord = {
-      session_id: "upl_replay",
-      workspace_id: "00000000-0000-4000-8000-000000000001",
-      artifact_id: "art_replay",
-      revision_id: "rev_replay",
-      expires_at: "2030-01-01T00:00:00.000Z",
-      files: [{ path: "index.html", size_bytes: 12 }],
-    };
-    const memberActor = {
-      type: "member" as const,
-      id: "mem_replay",
-      workspace_id: "00000000-0000-4000-8000-000000000001",
-      email: "user@example.com",
-      scopes: ["publish" as const],
-    };
-    const rateLimitCalls = { actor: 0, workspace: 0 };
-    const env: Env = {
-      UPLOAD_SIGNING_SECRET: "secret",
-      AUTH: {
-        async verifyApiKey(token) {
-          if (token === "ok") {
-            return { type: "api_key", id: "key_1", workspace_id: "w_1", scopes: ["publish"] };
-          }
-          return null;
+  it.each([["api key", undefined] as const, ["MCP member", "read"] as const])(
+    "replays cached idempotent %s create before rate limits",
+    async (_label, mcpScope) => {
+      const session: UploadSessionRecord = {
+        session_id: "upl_replay",
+        workspace_id: "00000000-0000-4000-8000-000000000001",
+        artifact_id: "art_replay",
+        revision_id: "rev_replay",
+        expires_at: "2030-01-01T00:00:00.000Z",
+        files: [{ path: "index.html", size_bytes: 12 }],
+      };
+      const memberActor = {
+        type: "member" as const,
+        id: "mem_replay",
+        workspace_id: "00000000-0000-4000-8000-000000000001",
+        email: "user@example.com",
+        scopes: ["publish" as const],
+      };
+      const rateLimitCalls = { actor: 0, workspace: 0 };
+      const env: Env = {
+        UPLOAD_SIGNING_SECRET: "secret",
+        AUTH: {
+          async verifyApiKey(token) {
+            if (token === "ok") {
+              return { type: "api_key", id: "key_1", workspace_id: "w_1", scopes: ["publish"] };
+            }
+            return null;
+          },
         },
-      },
-      DB: {
-        async createUploadSession() {
-          throw new Error("replayed requests must not create new sessions");
+        DB: {
+          async createUploadSession() {
+            throw new Error("replayed requests must not create new sessions");
+          },
+          async getUploadSession() {
+            return null;
+          },
+          async finalizeUploadSession() {
+            return {};
+          },
+          async getWebMemberByWorkOsUserId() {
+            return memberActor;
+          },
+          async peekIdempotentReplay({ idempotencyKey, operation, actor }) {
+            if (operation === "upload.session.create" && idempotencyKey === "replay") {
+              expect(actor.type).toBe(mcpScope ? "member" : "api_key");
+              return { result: session };
+            }
+            return null;
+          },
         },
-        async getUploadSession() {
-          return null;
+        ACTOR_RATE_LIMIT: {
+          async limit() {
+            rateLimitCalls.actor += 1;
+            return { success: false };
+          },
         },
-        async finalizeUploadSession() {
-          return {};
+        WORKSPACE_BURST_CAP: {
+          async limit() {
+            rateLimitCalls.workspace += 1;
+            return { success: false };
+          },
         },
-        async getWebMemberByWorkOsUserId() {
-          return memberActor;
-        },
-        async peekIdempotentReplay({ idempotencyKey, operation, actor }) {
-          if (operation === "upload.session.create" && idempotencyKey === "replay") {
-            expect(actor.type).toBe(mcpScope ? "member" : "api_key");
-            return { result: session };
-          }
-          return null;
-        },
-      },
-      ACTOR_RATE_LIMIT: {
-        async limit() {
-          rateLimitCalls.actor += 1;
-          return { success: false };
-        },
-      },
-      WORKSPACE_BURST_CAP: {
-        async limit() {
-          rateLimitCalls.workspace += 1;
-          return { success: false };
-        },
-      },
-    };
+      };
 
-    const request = new Request("https://upload.test/v1/upload-sessions", {
-      method: "POST",
-      headers: {
-        ...(mcpScope ? {} : { authorization: "Bearer ok" }),
-        "idempotency-key": "replay",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(createUploadRequestBody()),
-    });
-    const response = mcpScope
-      ? await handleMcpUploadRequest(request, env, mcpSubject, "uploadSessions.create")
-      : await handleRequest(request, env);
+      const request = new Request("https://upload.test/v1/upload-sessions", {
+        method: "POST",
+        headers: {
+          ...(mcpScope ? {} : { authorization: "Bearer ok" }),
+          "idempotency-key": "replay",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(createUploadRequestBody()),
+      });
+      const response = mcpScope
+        ? await handleMcpUploadRequest(request, env, mcpSubject, "uploadSessions.create")
+        : await handleRequest(request, env);
 
-    expect(response.status).toBe(200);
-    const body = (await response.json()) as {
-      upload_session_id: string;
-      files: Array<{ status: string; put_url?: string }>;
-    };
-    expect(body.upload_session_id).toBe("upl_replay");
-    expect(body.files[0]?.status).toBe("upload_required");
-    expect(body.files[0]?.put_url).toContain("upl_replay");
-    expect(rateLimitCalls).toEqual({ actor: 0, workspace: 0 });
-  });
+      expect(response.status).toBe(200);
+      const body = (await response.json()) as {
+        upload_session_id: string;
+        files: Array<{ status: string; put_url?: string }>;
+      };
+      expect(body.upload_session_id).toBe("upl_replay");
+      expect(body.files[0]?.status).toBe("upload_required");
+      expect(body.files[0]?.put_url).toContain("upl_replay");
+      expect(rateLimitCalls).toEqual({ actor: 0, workspace: 0 });
+    },
+  );
 
   it("replays cached idempotent finalize for MCP member before rate limits", async () => {
     const finalized = {

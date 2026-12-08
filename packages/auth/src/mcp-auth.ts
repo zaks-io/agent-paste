@@ -151,7 +151,7 @@ export async function resolveMcpMemberActor(
   db: { getWebMemberByWorkOsUserId(input: { workosUserId: string }): Promise<ApiActor | null> },
 ): Promise<ApiActor | null> {
   const member = await db.getWebMemberByWorkOsUserId({ workosUserId: principal.identity.workos_user_id });
-  if (!member || member.type !== "member") {
+  if (member?.type !== "member") {
     return null;
   }
   return member;

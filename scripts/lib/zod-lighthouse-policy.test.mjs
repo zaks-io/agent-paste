@@ -137,9 +137,9 @@ describe("Lighthouse Zod 3 isolation", () => {
 
   it("rejects a second root alias of Lighthouse", () => {
     const mutated = withLock(({ importers: { ".": root } }) => {
-      root.devDependencies["lighthouse-alias"] = { specifier: "npm:lighthouse@13.4.1", version: "lighthouse@13.4.1" };
+      root.devDependencies["lighthouse-alias"] = { specifier: "npm:lighthouse@13.5.0", version: "lighthouse@13.5.0" };
     });
-    expect(() => verifyLockedZodLighthouseConsumers(mutated, projects)).toThrow(/consumer of lighthouse@13\.4\.1/);
+    expect(() => verifyLockedZodLighthouseConsumers(mutated, projects)).toThrow(/consumer of lighthouse@13\.5\.0/);
   });
 
   it("rejects an importer that pnpm does not discover as a workspace project", () => {
@@ -168,7 +168,7 @@ describe("Lighthouse Zod 3 isolation", () => {
     ["schema-validator", "zod@3.25.76", /consumer of zod@3\.25\.76/],
     ["chromium-bidi", "17.0.2(devtools-protocol@0.0.1666840)", /consumer of chromium-bidi@17\.0\.2/],
     ["puppeteer-core", "25.9.0(yauzl@2.10.0)", /consumer of puppeteer-core@25\.9\.0/],
-    ["lighthouse", "13.4.1", /consumer of lighthouse@13\.4\.1/],
+    ["lighthouse", "13.5.0", /consumer of lighthouse@13\.5\.0/],
   ])("rejects another snapshot depending on %s: %s", (name, reference, message) => {
     for (const section of ["dependencies", "optionalDependencies"]) {
       const mutated = withLock((lockfile) => {
@@ -186,7 +186,7 @@ describe("Lighthouse Zod 3 isolation", () => {
   it.each([
     ["zod", { specifier: "^3.25.0", version: "3.25.76" }, /consumer of zod@3\.25\.76/],
     ["schema-validator", { specifier: "npm:zod@^3.25.0", version: "zod@3.25.76" }, /consumer of zod@3\.25\.76/],
-    ["lighthouse", { specifier: "13.4.1", version: "13.4.1" }, /consumer of lighthouse@13\.4\.1/],
+    ["lighthouse", { specifier: "13.5.0", version: "13.5.0" }, /consumer of lighthouse@13\.5\.0/],
   ])("rejects a workspace that depends on %s", (name, entry, message) => {
     const mutated = withLock((lockfile) => {
       lockfile.importers["apps/web"].dependencies[name] = entry;
@@ -230,7 +230,7 @@ describe("Lighthouse Zod 3 isolation", () => {
       root.dependencies = { ...root.dependencies, lighthouse: root.devDependencies.lighthouse };
       delete root.devDependencies.lighthouse;
     });
-    expect(() => verifyLockedZodLighthouseConsumers(mutated, projects)).toThrow(/consumer of lighthouse@13\.4\.1/);
+    expect(() => verifyLockedZodLighthouseConsumers(mutated, projects)).toThrow(/consumer of lighthouse@13\.5\.0/);
   });
 });
 

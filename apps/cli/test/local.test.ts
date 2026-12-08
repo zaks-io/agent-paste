@@ -285,18 +285,16 @@ describe("local publish helpers", () => {
     });
   });
 
-  it.each([
-    "data.json",
-    "report.pdf",
-    "clip.mov",
-    "Makefile",
-  ])("uses any lone file as the entrypoint: %s", async (name) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-"));
-    await fs.writeFile(path.join(root, name), "bytes");
+  it.each(["data.json", "report.pdf", "clip.mov", "Makefile"])(
+    "uses any lone file as the entrypoint: %s",
+    async (name) => {
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-"));
+      await fs.writeFile(path.join(root, name), "bytes");
 
-    const files = await walkLocalPath(root);
-    expect(inferPublishOptions(root, files)).toMatchObject({ entrypoint: name });
-  });
+      const files = await walkLocalPath(root);
+      expect(inferPublishOptions(root, files)).toMatchObject({ entrypoint: name });
+    },
+  );
 
   it("rejects folders without an inferred entrypoint", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-"));

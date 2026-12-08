@@ -3,13 +3,11 @@ import {
   EPHEMERAL_AUTO_DELETION_DAYS,
   isBillingEnabled,
   MAX_ARTIFACT_BYTES,
-  PINNED_ARTIFACT_CAP,
   resolveDailyNewArtifactAllowance,
   resolveUsagePolicy,
   SECONDS_PER_DAY,
   USAGE_POLICY,
   type UsagePolicyConfig,
-  type WorkspacePlan,
 } from "@agent-paste/config";
 import type { Workspace } from "./types.js";
 
@@ -30,12 +28,11 @@ export function ephemeralArtifactTtlSeconds(policy: Pick<UsagePolicyConfig, "def
   return Math.min(policy.default_ttl_seconds, EPHEMERAL_AUTO_DELETION_DAYS * SECONDS_PER_DAY);
 }
 
-export type { UsagePolicyConfig, WorkspacePlan };
+export type { UsagePolicyConfig };
 export {
   DEFAULT_UPLOAD_SESSION_TTL_MS,
   isBillingEnabled,
   MAX_ARTIFACT_BYTES,
-  PINNED_ARTIFACT_CAP,
   resolveUsagePolicy,
   SECONDS_PER_DAY,
   USAGE_POLICY,

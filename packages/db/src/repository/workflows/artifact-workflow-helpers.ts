@@ -26,7 +26,7 @@ export async function mustActiveArtifact(
   input: { artifactId: string; workspaceId?: string; requirePublishedRevision?: boolean },
 ): Promise<Artifact> {
   const artifact = await entities.artifacts.findById(input.artifactId, input.workspaceId);
-  if (!artifact || artifact.status !== "active" || (input.requirePublishedRevision === true && !artifact.revision_id)) {
+  if (artifact?.status !== "active" || (input.requirePublishedRevision === true && !artifact.revision_id)) {
     repositoryError("artifact_not_found");
   }
   return artifact;

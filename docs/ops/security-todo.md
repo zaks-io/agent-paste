@@ -44,11 +44,8 @@ payloads, so the override uses that release rather than the advisory minimum.
 Seroval runs in the web dashboard's TanStack serialization path. Shell-quote
 belongs to the eval runner's Daytona SDK. The remaining dependencies support
 repository checks and builds. These fixes do not change scanner thresholds or
-the verified braces mitigation below. `source-map-js@1.2.2`, the sole
-fixed release, has a version-scoped exception to pnpm's seven-day release delay.
-The additional AP-486 exceptions below are also exact versions.
-[`docs/development.md`](../development.md) keeps that delay for other packages
-and versions.
+the verified braces mitigation below. The temporary age exception for
+`source-map-js@1.2.2` was removed after the release cleared pnpm's seven-day delay.
 
 ## Redirect and glob tooling remediation (AP-486)
 
@@ -60,12 +57,9 @@ real cross-origin HTTP redirects, glob cancellation during directory traversal,
 Sentry source-map file discovery, and the minimatch globstar-parent pattern
 budget in both consumers.
 
-The fixed releases are newer than the seven-day install delay. Exact
-`minimumReleaseAgeExclude` entries cover follow-redirects 1.16.2, glob 14.0.2,
-minimatch 11.0.1, and glob's required path-scurry 3.0.0 and
-@isaacs/nonrecursive-glob-match 1.0.1. The default delay and provenance
-`trustPolicy: no-downgrade` remain enforced. Remove these age exceptions after
-the releases have aged seven days; future versions do not inherit them.
+The temporary age exceptions for follow-redirects 1.16.2, glob 14.0.2,
+minimatch 11.0.1, path-scurry 3.0.0, and @isaacs/nonrecursive-glob-match 1.0.1
+were removed after the releases cleared the seven-day delay.
 
 ## Snyk workspace report contract (AP-487)
 
@@ -123,11 +117,11 @@ Zod 4.6.6 is the first release that fixes
 Its `capSize` wrapper enforces each declared array maximum before element
 validation, which is the behavior `patches/zod@4.4.3.patch` used to add for
 [SNYK-JS-ZOD-20510278](https://security.snyk.io/vuln/SNYK-JS-ZOD-20510278).
-The root override `zod@>=4.0.0 <5.0.0` = `4.6.6` selects that release for Zod
+The root override `zod@>=4.0.0 <5.0.0` = `4.6.7` selects the reviewed parser for Zod
 4 consumers and does not apply to Zod 3. The catalog pin is the same release.
 Valid and within-limit invalid requests retain their behavior; oversized arrays
 return one `too_big` error and skip refinements. Arrays without a maximum
-remain outside this bound. Zod 4.6.6 `sizeCaps` reads only a leading run of
+remain outside this bound. Zod 4.6.7 `sizeCaps` reads only a leading run of
 size checks, so the request-bound walker does the same. A `.max()` after
 `.refine()` is not a pre-element cap.
 
@@ -137,12 +131,12 @@ see [Lighthouse Zod 3 disposition](#lighthouse-zod-3-disposition-ap-485).
 The local 4.4.3 patch and the Zod 4 Snyk waiver are removed because the upstream
 parser covers those inputs. `scripts/lib/zod-patch.mjs` still fails closed: it
 checks the override, rejects any Zod patch registration, checks both locks,
-pins the 4.6.6 parser digests, checks enumerated consumer versions, and runs
+pins the 4.6.7 parser digests (both identical to 4.6.6), checks enumerated consumer versions, and runs
 the early-rejection behavior. The request-schema tests still require every
 array maximum to be at most 100.
 
 The AP-481 TanStack Start update moved its build tooling from Zod 3 to Zod 4,
-so those six exact paths now resolve the same fixed Zod 4.6.6 as the runtime
+so those six exact paths now resolve the same fixed Zod 4.6.7 as the runtime
 consumers, and their build-only Snyk dispositions for SNYK-JS-ZOD-20510278 are
 removed. Those config parsers consume inline Vite options and repository
 `tsr.config.json`, not request data. `zod-build-policy.mjs` still pins every
@@ -151,7 +145,7 @@ upgrade fails verification until it is reviewed.
 
 ## Lighthouse Zod 3 disposition (AP-485)
 
-Lighthouse 13.4.1, a root devDependency for the CI accessibility checks, still
+Lighthouse 13.5.0, a root devDependency for the CI accessibility checks, still
 resolves `zod@3.25.76` through `puppeteer-core@25.9.0` and
 `chromium-bidi@17.0.2` (`zod@^3.24.1`). No Zod 3 release fixes
 GHSA-mrhx-c7xc-m3w5. `puppeteer-core@25.13.0` is the first release inside
@@ -162,6 +156,10 @@ no-downgrade` rejects that update, and forcing Zod 4 onto chromium-bidi 17 is
 not a compatible repair. Excluding chromium-bidi from the trust policy would
 install a package without provenance in CI jobs that hold preview secrets, a
 larger risk than this advisory.
+
+Lighthouse 13.6.0 requires Puppeteer 25.16.0 or later and resolves
+chromium-bidi 157.0.8090-0, which pnpm still rejects. Lighthouse 13.5.0
+accepts 25.9.0, so a scoped override keeps the reviewed Puppeteer version.
 
 This Zod copy does not load in Node. Only chromium-bidi's `protocol-parser`,
 which its in-browser BiDi tab mapper uses, imports it. Lighthouse calls
@@ -174,7 +172,7 @@ Before any scanner disposition, `scripts/lib/zod-lighthouse-policy.mjs` checks:
 - every installed hop matches the reviewed version;
 - both the repository and installed pnpm locks, parsed as YAML with aliases
   resolved to package identities, have exactly one consumer per hop: the root
-  `devDependencies` entry named `lighthouse` for `lighthouse@13.4.1`, then the
+  `devDependencies` entry named `lighthouse` for `lighthouse@13.5.0`, then the
   reviewed parent for `puppeteer-core@25.9.0`, `chromium-bidi@17.0.2`, and
   `zod@3.25.76`. Every importer and snapshot dependency and optional-dependency
   edge counts, and a second alias from the same dependent counts as another

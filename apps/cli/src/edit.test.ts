@@ -122,28 +122,28 @@ describe("edit command", () => {
     return parseArgs(["edit", artifactReference, "index.html", "--edits", file, "--json"]);
   }
 
-  it.each([
-    ARTIFACT_URL,
-    "01234-56789-abcde-fghjd",
-  ])("editing %s echoes the stable link and reports noop when edits reproduce the stored bytes", async (reference) => {
-    const writes: string[] = [];
-    const spy = vi.spyOn(process.stdout, "write").mockImplementation(((value: string, cb?: unknown) => {
-      writes.push(value);
-      if (typeof cb === "function") (cb as () => void)();
-      return true;
-    }) as typeof process.stdout.write);
-    try {
-      // Replace "keep" with "keep": the result equals the stored content -> no revision.
-      const parsed = await editsFile(JSON.stringify([{ old_string: "keep", new_string: "keep" }]), reference);
-      await edit(parsed, await readerOnlyClient("keep this"));
-    } finally {
-      spy.mockRestore();
-    }
-    const payload = JSON.parse(writes.join("")) as Record<string, unknown>;
-    expect(payload.noop).toBe(true);
-    expect(payload.artifact_id).toBe(ARTIFACT_ID);
-    expect(payload.url).toBe(ARTIFACT_URL);
-  });
+  it.each([ARTIFACT_URL, "01234-56789-abcde-fghjd"])(
+    "editing %s echoes the stable link and reports noop when edits reproduce the stored bytes",
+    async (reference) => {
+      const writes: string[] = [];
+      const spy = vi.spyOn(process.stdout, "write").mockImplementation(((value: string, cb?: unknown) => {
+        writes.push(value);
+        if (typeof cb === "function") (cb as () => void)();
+        return true;
+      }) as typeof process.stdout.write);
+      try {
+        // Replace "keep" with "keep": the result equals the stored content -> no revision.
+        const parsed = await editsFile(JSON.stringify([{ old_string: "keep", new_string: "keep" }]), reference);
+        await edit(parsed, await readerOnlyClient("keep this"));
+      } finally {
+        spy.mockRestore();
+      }
+      const payload = JSON.parse(writes.join("")) as Record<string, unknown>;
+      expect(payload.noop).toBe(true);
+      expect(payload.artifact_id).toBe(ARTIFACT_ID);
+      expect(payload.url).toBe(ARTIFACT_URL);
+    },
+  );
 
   it("propagates a non-matching edit as a ReviseError the dispatcher buckets as a validation failure", async () => {
     const parsed = await editsFile(JSON.stringify([{ old_string: "absent", new_string: "x" }]));

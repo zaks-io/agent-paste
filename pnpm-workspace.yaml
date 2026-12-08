@@ -3,33 +3,24 @@ packages:
   - packages/*
 
 catalog:
-  '@biomejs/biome': ^2.4.15
-  '@stryker-mutator/core': ^9.6.1
-  '@stryker-mutator/typescript-checker': ^9.6.1
-  '@stryker-mutator/vitest-runner': ^9.6.1
-  '@vitest/coverage-v8': ^4.1.12
-  turbo: ^2.9.14
+  "@biomejs/biome": ^2.6.9
+  "@stryker-mutator/core": ^9.6.1
+  "@stryker-mutator/typescript-checker": ^9.6.1
+  "@stryker-mutator/vitest-runner": ^9.6.1
+  "@vitest/coverage-v8": ^4.1.12
+  turbo: ^2.11.13
   typescript: ^6.0.3
   vitest: ^4.1.12
-  zod: 4.6.6
+  zod: 4.6.7
 
 minimumReleaseAge: 10080
-# GHSA-68fv-2mgg-jv7q has no older fixed release. Keep the exception version-scoped.
-minimumReleaseAgeExclude:
-  - source-map-js@1.2.2
-  # AP-486: exact advisory fixes and their required transitive dependencies.
-  - follow-redirects@1.16.2
-  - glob@14.0.2
-  - minimatch@11.0.1
-  - path-scurry@3.0.0
-  - '@isaacs/nonrecursive-glob-match@1.0.1'
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
 
 nodeLinker: isolated
 
 patchedDependencies:
-  '@workos/authkit-tanstack-react-start@0.8.3': patches/@workos__authkit-tanstack-react-start@0.8.3.patch
+  "@workos/authkit-tanstack-react-start@0.8.3": patches/@workos__authkit-tanstack-react-start@0.8.3.patch
   braces@3.0.3: patches/braces@3.0.3.patch
   picomatch@2.3.2: patches/picomatch@2.3.2.patch
   picomatch@4.0.4: patches/picomatch@4.0.4.patch

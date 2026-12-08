@@ -198,7 +198,7 @@ describe("member MCP publish persistence", () => {
       now: "2026-01-01T00:00:00.000Z",
     });
     const member = await repo.getWebMemberByWorkOsUserId({ workosUserId: "user_01J5K7Y8G9H0ABCDEFGHJKMNPQ" });
-    if (!member || member.type !== "member") {
+    if (member?.type !== "member") {
       throw new Error("expected member actor");
     }
 

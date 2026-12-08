@@ -27,7 +27,7 @@
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/typescript-checker": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
-    "@types/node": "^24.12.4",
+    "@types/node": "^24.19.4",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

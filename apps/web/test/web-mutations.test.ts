@@ -259,7 +259,7 @@ describe("web server mutations", () => {
       }),
     );
 
-    const firstKey = (state.apiFetch.mock.calls[0]?.[1] as { headers: Record<string, string> }).headers[
+    const firstKey = (state.apiFetch.mock.calls[0]?.[1] as { headers: Record<string, string> } | undefined)?.headers[
       "idempotency-key"
     ];
     state.apiFetch.mockClear();
@@ -273,9 +273,10 @@ describe("web server mutations", () => {
       claim_token: "ap_ct_preview_testsecret000000_abc",
       turnstile_token: "local-turnstile-bypass",
     });
-    const retryKey = (state.apiFetch.mock.calls[0]?.[1] as { headers: Record<string, string> }).headers[
+    const retryKey = (state.apiFetch.mock.calls[0]?.[1] as { headers: Record<string, string> } | undefined)?.headers[
       "idempotency-key"
     ];
+    expect(firstKey).toBeDefined();
     expect(retryKey).toBe(firstKey);
   });
 

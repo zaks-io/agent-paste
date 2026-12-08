@@ -21,14 +21,14 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260521.1",
-    "@tailwindcss/vite": "^4.1.7",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "catalog:",
     "vite": "^7.3.7",
     "vitest": "catalog:",
-    "wrangler": "^4.94.0"
+    "wrangler": "^4.169.1"
   },
   "dependencies": {
     "@agent-paste/auth-md": "workspace:*",
@@ -39,7 +39,7 @@
     "@agent-paste/worker-runtime": "workspace:*",
     "@sentry/browser": "^10.57.0",
     "@sentry/cloudflare": "^10.57.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
