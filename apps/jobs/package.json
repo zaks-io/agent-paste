@@ -21,7 +21,7 @@
     "typegen": "wrangler types src/worker-configuration.d.ts --config wrangler.jsonc --env preview"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.4.5",
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^24.19.4",
     "typescript": "catalog:",
     "vitest": "catalog:"

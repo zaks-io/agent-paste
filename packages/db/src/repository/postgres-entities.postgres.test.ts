@@ -263,7 +263,7 @@ describe("postgresEntities PGlite coverage", () => {
     fixture = await seedFixture();
   }, 60_000);
 
-  describe.sequential("artifact cleanup SQL", () => {
+  describe("artifact cleanup SQL", { concurrent: false }, () => {
     it("finds a capability ID only inside the requested workspace", async () => {
       const targetId = createId("art");
       const capabilityId = "11112222333344445555666677778888";
@@ -381,7 +381,7 @@ describe("postgresEntities PGlite coverage", () => {
     });
   });
 
-  describe.sequential("upload session cleanup SQL", () => {
+  describe("upload session cleanup SQL", { concurrent: false }, () => {
     it("listExpiring returns pending sessions at or past expiry", async () => {
       await fixture.uow.read({ kind: "workspace", workspaceId }, async (entities) => {
         const rows = await entities.uploadSessions.listExpiring(now, 10);
