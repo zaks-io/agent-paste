@@ -46,7 +46,7 @@ export function schemaRef(name: string): { $ref: string } {
   return { $ref: `#/components/schemas/${name}` };
 }
 
-export function jsonOk(schema: ZodMediaTypeObject["schema"], description = "OK"): ResponseConfig {
+export function jsonOk(schema: NonNullable<ZodMediaTypeObject["schema"]>, description = "OK"): ResponseConfig {
   return { description, content: { "application/json": { schema } } };
 }
 
@@ -76,7 +76,7 @@ export type ResponseOptions = {
 };
 
 export function standardJsonResponses(
-  successSchema: ZodMediaTypeObject["schema"],
+  successSchema: NonNullable<ZodMediaTypeObject["schema"]>,
   successStatus: number = 200,
   options: ResponseOptions = { authenticated: true },
 ): Record<string, ResponseConfig> {
