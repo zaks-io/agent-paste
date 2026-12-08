@@ -58,9 +58,10 @@ Sentry source-map file discovery, and the minimatch globstar-parent pattern
 budget in both consumers.
 
 Sentry 11 discovers source maps through `@sentry/bundler-plugins`. The scoped
-glob and minimatch pins now follow that consumer's required minimum versions,
-14.0.3 and 11.0.2. The prior Sentry bundler path was removed. Regression tests
-check source-map discovery and cancellation with the installed versions.
+glob and minimatch pins then followed that consumer's required minimum versions,
+14.0.3 and 11.0.2; AP-495 later raised them (see below). The prior Sentry
+bundler path was removed. Regression tests check source-map discovery and
+cancellation with the installed versions.
 
 The temporary age exceptions for follow-redirects 1.16.2, glob 14.0.2,
 minimatch 11.0.1, path-scurry 3.0.0, and @isaacs/nonrecursive-glob-match 1.0.1
@@ -69,6 +70,37 @@ were removed after the releases cleared the seven-day delay.
 The Babel core override applies below major 8 and keeps the 7.29.7 security
 floor. Stryker 10 uses Babel 8 core and generator together. Forcing core to
 major 7 made the generator fail on Babel 7 ASTs during mutation testing.
+
+## Tooling advisory remediation (AP-495)
+
+The 2026-12-08 attestation (run 48097972931, after the #688 dependency update
+cleared the earlier Hono and OpenTelemetry findings) failed on cross-spawn,
+minimatch, glob, ws, and tar. None of these copies is bundled into a Worker.
+Root overrides now select these fixed releases:
+
+| Dependency  | Fixed version | Consumers                                                      | Advisories                                                                                                                                                                                                                   |
+| ----------- | ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cross-spawn | 7.1.2         | jscpd, Stryker                                                 | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
+| minimatch   | 11.0.10       | Stryker; glob under Sentry's bundler plugin                    | [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)                                                                           |
+| glob        | 14.0.7        | Sentry's bundler plugin                                        | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)                                                                           |
+| ws          | 8.23.1        | miniflare, Cloudflare's Vite plugin, puppeteer-core, socket.io | [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)                                                                                                                                                     |
+
+The cross-spawn advisories affect only Windows. The glob-scoped minimatch pin
+was removed because glob 14.0.7 requires minimatch ^11.0.5 and resolves the
+fixed release itself. The ws pins stay scoped to each consumer: a range
+selector such as `ws@<8.23.0` also rewrites isomorphic-ws's `ws: "*"` peer and
+then conflicts with Daytona's exact ws 8.23.0.
+
+minimatch 11.0.10 throws `RangeError` when globstar-parent
+preprocessing would exceed `braceExpandMax`, rather than truncating the
+expansion. The regression test now expects that rejection from both consumers.
+
+tar 7.5.24 under `@daytona/sdk` 0.234.1 still blocks attestation. Its 22
+advisories are in extraction and parsing; Daytona only creates archives, and
+only when building an image from local files, which evals never does. Every fix
+is in tar 8, whose `create()` returns a web `ReadableStream`. Daytona 0.234.1
+pipes that result as a Node stream, so the fix needs Daytona 0.234.3, which
+clears the seven-day release delay on 2026-12-10.
 
 ## Snyk workspace report contract (AP-487)
 
