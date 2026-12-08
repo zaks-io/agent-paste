@@ -146,10 +146,10 @@ Do this once during each rotation window.
 
 The `api`, `upload`, `content`, and `jobs` Workers share the content-signing ring. `CONTENT_SIGNING_SECRET` holds kid `1`, `CONTENT_SIGNING_SECRET_V2` holds kid `2` during overlap, and `CONTENT_SIGNING_KID` selects the signing key. Signed content URLs can carry the Artifact expiry, up to 90 days. Each Artifact URL uses a token persisted in its R2 capability manifest. Pinned Artifacts have `exp: null`, so waiting for expiry cannot retire their old signatures.
 
-For preview, use the `:preview` aliases, observe `agent-paste-jobs-preview`, and skip the GitHub `production` Environment update.
+For preview, use the `:preview` aliases, observe `agent-paste-jobs-preview`, and update the GitHub `Preview` Environment instead of `production` (`gh secret set NAME --env Preview`); the preview deploy workflow provisions missing bindings from it.
 
 1. Schedule a window that covers at least one hourly jobs tick after flip and time for verification. Confirm the deployed commit includes the re-sign task. Freeze production deploys from flip through drop and the GitHub secret update because CI deploys reset the active kid to its config value.
-2. Generate a new high-entropy base64url value, save it in the password manager, and load it into the environment as `CONTENT_ROTATION_VALUE`. Stage it on all four Workers while the active kid is `v1`.
+2. Generate a new high-entropy base64url value, save it in the password manager, and load it into the shell without echo or history with `read -rs CONTENT_ROTATION_VALUE && export CONTENT_ROTATION_VALUE`. Stage it on all four Workers while the active kid is `v1`.
 
    ```sh
    pnpm secrets:rotate:content-signing:production --step stage --value-env CONTENT_ROTATION_VALUE
@@ -162,7 +162,7 @@ For preview, use the `:preview` aliases, observe `agent-paste-jobs-preview`, and
    pnpm secrets:rotate:content-signing:production --step flip
    ```
 
-4. Wait for an hourly tick that starts after flip finishes. In Workers Logs, look for `cron.content_capability_resign` on `agent-paste-jobs-production`, or run `pnpm exec wrangler tail agent-paste-jobs-production --format json` across the top of the hour. Require a post-flip event with `signing_kid: 2`, `complete: true`, and `raced: 0` before dropping. If the pass races with a manifest change, wait for a clean pass. If a scan limit leaves `complete: false`, keep both keys and arrange a full scan before dropping. Each tick starts at the beginning of the listing. The job leaves invalid manifests and unverifiable tokens in place. The `unverifiable` count includes expired tokens.
+4. Wait for an hourly tick that starts after flip finishes. In Workers Logs, look for `cron.content_capability_resign` on `agent-paste-jobs-production`, or run `pnpm exec wrangler tail agent-paste-jobs-production --format json` across the top of the hour. Require a post-flip event with `signing_kid: 2`, `complete: true`, and `raced: 0` before dropping. If the pass races with a manifest change, wait for a clean pass. `gone` counts manifests deleted during the pass, such as by Auto Deletion, and does not block the drop. If a scan limit leaves `complete: false`, keep both keys and arrange a full scan before dropping. Each tick starts at the beginning of the listing. The job leaves invalid manifests and unverifiable tokens in place. The `unverifiable` count includes expired tokens.
 5. Build again at the production commit and pass the same staged value to drop. The script promotes it into `CONTENT_SIGNING_SECRET`, resets the active kid to `v1`, and deletes `CONTENT_SIGNING_SECRET_V2` on each Worker.
 
    ```sh
@@ -192,7 +192,7 @@ Procedure:
 4. **Flip:** set `UPLOAD_SIGNING_KID` to `v2` in Wrangler vars and deploy `upload`.
 5. **Drain:** wait for kid `1` upload tokens to expire.
 6. **Drop:** after kid `1` upload tokens have drained, promote the v2 value into `UPLOAD_SIGNING_SECRET`, reset `UPLOAD_SIGNING_KID` to `v1`, deploy `upload`, verify runtime consistency, and only then delete `UPLOAD_SIGNING_SECRET_V2`. Do not remove or unbind the primary `UPLOAD_SIGNING_SECRET` before promotion and deploy complete.
-7. Update the GitHub `production` Environment secret after dropping the old production key. `scripts/deploy.mjs` uses it if a Worker is missing the binding. Load the promoted value as `UPLOAD_ROTATION_VALUE` and pass it via stdin.
+7. Update the GitHub `production` Environment secret after dropping the old production key. `scripts/deploy.mjs` uses it if a Worker is missing the binding. Load the promoted value with `read -rs UPLOAD_ROTATION_VALUE && export UPLOAD_ROTATION_VALUE` and pass it via stdin.
 
    ```sh
    printf '%s' "$UPLOAD_ROTATION_VALUE" | gh secret set UPLOAD_SIGNING_SECRET --env production

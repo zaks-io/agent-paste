@@ -65,12 +65,16 @@ function fakeBucket(pageSize = 1000) {
     const object = objects.get(key);
     return object ? { body: new Response(object.body).body, etag: object.etag } : null;
   });
+  const head = vi.fn<NonNullable<R2Bucket["head"]>>(async (key) => {
+    const object = objects.get(key);
+    return object ? { etag: object.etag } : null;
+  });
   const put = vi.fn<NonNullable<R2Bucket["put"]>>(async (key, body, options) => {
     const text = new TextDecoder().decode(await bytesFromReadableBody(body));
     if (options?.onlyIf && objects.get(key)?.etag !== options.onlyIf.etagMatches) return null;
     return write(key, text);
   });
-  return { objects, write, list, get, put, delete: vi.fn<R2Bucket["delete"]>() };
+  return { objects, write, list, get, head, put, delete: vi.fn<R2Bucket["delete"]>() };
 }
 
 async function createManifest(secret: string, tokenPayload = payload): Promise<ContentCapabilityManifest> {
@@ -193,8 +197,35 @@ describe("content capability re-signing", () => {
 
     expect(bucket.put).toHaveBeenCalledTimes(1);
     expect(bucket.objects.get(key)?.body).toBe(latest);
-    expect(logs(info)).toEqual([expect.objectContaining({ resigned: 0, raced: 1, complete: true })]);
+    expect(logs(info)).toEqual([expect.objectContaining({ resigned: 0, raced: 1, gone: 0, complete: true })]);
   });
+
+  it.each(["before the read", "between the read and the write"])(
+    "counts a manifest deleted %s as gone without recreating it",
+    async (moment) => {
+      const bucket = fakeBucket();
+      const key = objectKey(1);
+      bucket.write(key, serializeContentCapabilityManifest(await createManifest(oldKey)));
+      if (moment === "before the read") {
+        bucket.list.mockImplementationOnce(async () => {
+          bucket.objects.delete(key);
+          return { objects: [{ key }], truncated: false };
+        });
+      } else {
+        const get = bucket.get.getMockImplementation();
+        bucket.get.mockImplementationOnce(async (key) => {
+          const previous = await get?.(key);
+          bucket.objects.delete(key);
+          return previous ?? null;
+        });
+      }
+
+      await runContentCapabilityResign({ ...overlap, ARTIFACTS: bucket }, now);
+
+      expect(bucket.objects.has(key)).toBe(false);
+      expect(logs(info)).toEqual([expect.objectContaining({ resigned: 0, raced: 0, gone: 1, complete: true })]);
+    },
+  );
 
   it("skips the scan while the old kid is still active", async () => {
     const bucket = fakeBucket();

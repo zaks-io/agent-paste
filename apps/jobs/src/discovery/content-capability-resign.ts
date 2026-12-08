@@ -25,8 +25,8 @@ export async function runContentCapabilityResign(env: Env, now: string): Promise
     return;
   }
   const bucket = env.ARTIFACTS;
-  if (!bucket?.get || !bucket.put) {
-    throw new Error("Content capability re-signing requires ARTIFACTS get and put.");
+  if (!bucket?.get || !bucket.head || !bucket.put) {
+    throw new Error("Content capability re-signing requires ARTIFACTS get, head, and put.");
   }
   if (ring.signingKid !== Math.max(...entries.map(({ kid }) => kid))) {
     logOp(EVENT, { signing_kid: ring.signingKid, skipped: "signing_kid_not_newest" });
@@ -37,7 +37,7 @@ export async function runContentCapabilityResign(env: Env, now: string): Promise
   if (!Number.isFinite(timestamp)) {
     throw new Error("Content capability re-signing requires a valid scheduled time.");
   }
-  const storage = { get: bucket.get.bind(bucket), put: bucket.put.bind(bucket) };
+  const storage = { get: bucket.get.bind(bucket), head: bucket.head.bind(bucket), put: bucket.put.bind(bucket) };
   const signing = {
     secret: ring.signingSecret(),
     previousSecrets: entries.filter(({ kid }) => kid !== ring.signingKid).map(({ secret }) => secret),
@@ -49,6 +49,7 @@ export async function runContentCapabilityResign(env: Env, now: string): Promise
     current: 0,
     resigned: 0,
     raced: 0,
+    gone: 0,
     unverifiable: 0,
     invalid: 0,
     complete: false,
@@ -91,12 +92,12 @@ export async function runContentCapabilityResign(env: Env, now: string): Promise
 
 async function resignManifest(
   key: string,
-  bucket: Required<Pick<R2Bucket, "get" | "put">>,
+  bucket: Required<Pick<R2Bucket, "get" | "head" | "put">>,
   signing: { secret: string; previousSecrets: string[]; clock: Clock },
-): Promise<"current" | "resigned" | "raced" | "unverifiable" | "invalid"> {
+): Promise<"current" | "resigned" | "raced" | "gone" | "unverifiable" | "invalid"> {
   const object = await bucket.get(key);
   if (!object) {
-    return "raced";
+    return "gone";
   }
   const manifest = parseContentCapabilityManifest(new TextDecoder().decode(await bytesFromReadableBody(object.body)));
   if (!manifest) {
@@ -118,7 +119,11 @@ async function resignManifest(
       httpMetadata: { contentType: "application/json" },
       onlyIf: { etagMatches: object.etag },
     });
-    return written === null ? "raced" : "resigned";
+    if (written !== null) {
+      return "resigned";
+    }
+    // Lifecycle deletes can remove a manifest mid-pass. Only a surviving, changed manifest blocks the drop gate.
+    return (await bucket.head(key)) ? "raced" : "gone";
   }
   return "unverifiable";
 }

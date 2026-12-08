@@ -15,6 +15,7 @@ export type R2Bucket = {
   }>;
   delete(keys: string[]): Promise<void>;
   get?(key: string): Promise<R2ObjectBody | null>;
+  head?(key: string): Promise<{ etag?: string } | null>;
   put?(
     key: string,
     value: ArrayBuffer | Uint8Array | ReadableStream,
