@@ -67,7 +67,7 @@ async function walkDirectory(absoluteDir: string, relativeDir: string, actions: 
       await walkDirectory(absolutePath, relativePath, actions);
       continue;
     }
-    if (!entry.name.endsWith(".ts")) {
+    if (!entry.name.endsWith(".ts") || entry.name.endsWith(".d.ts")) {
       continue;
     }
     const content = await readFile(absolutePath, "utf8");

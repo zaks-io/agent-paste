@@ -37,7 +37,7 @@
   "devDependencies": {
     "@agent-paste/ui": "workspace:*",
     "@cloudflare/vite-plugin": "^1.70.2",
-    "@cloudflare/workers-types": "^4.20260521.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

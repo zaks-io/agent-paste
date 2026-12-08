@@ -91,7 +91,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
-    "@cloudflare/workers-types": "^4.20260521.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@opentelemetry/api": "1.9.1",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "catalog:",
@@ -115,7 +115,7 @@
   },
   "pnpm": {
     "overrides": {
-      "@babel/core": "^7.29.7",
+      "@babel/core@<8": "^7.29.7",
       "@cloudflare/vite-plugin>ws": "^8.21.0",
       "@esbuild-kit/core-utils>esbuild": "^0.25.12",
       "@opentelemetry/core@<3": "2.8.0",

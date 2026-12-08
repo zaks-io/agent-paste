@@ -42,8 +42,8 @@ thenables and accepted array-like TypedArray sources. Version 1.6.8 rejects both
 payloads, so the override uses that release rather than the advisory minimum.
 
 Seroval runs in the web dashboard's TanStack serialization path. Daytona 0.234.1
-requires shell-quote 1.12.0, so its security override was raised from 1.11.0. The remaining dependencies support
-repository checks and builds. These fixes do not change scanner thresholds or
+requires shell-quote 1.12.0, so its security override was raised from 1.11.0.
+The remaining dependencies support repository checks and builds. These fixes do not change scanner thresholds or
 the verified braces mitigation below. The temporary age exception for
 `source-map-js@1.2.2` was removed after the release cleared pnpm's seven-day delay.
 
@@ -65,6 +65,10 @@ check source-map discovery and cancellation with the installed versions.
 The temporary age exceptions for follow-redirects 1.16.2, glob 14.0.2,
 minimatch 11.0.1, path-scurry 3.0.0, and @isaacs/nonrecursive-glob-match 1.0.1
 were removed after the releases cleared the seven-day delay.
+
+The Babel core override applies below major 8 and keeps the 7.29.7 security
+floor. Stryker 10 uses Babel 8 core and generator together. Forcing core to
+major 7 made the generator fail on Babel 7 ASTs during mutation testing.
 
 ## Snyk workspace report contract (AP-487)
 

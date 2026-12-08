@@ -23,7 +23,6 @@ try {
     "--filter",
     "@agent-paste/web",
     "dev",
-    "--",
     "--host",
     "0.0.0.0",
     "--port",
