@@ -73,16 +73,17 @@ major 7 made the generator fail on Babel 7 ASTs during mutation testing.
 
 ## Tooling advisory remediation (AP-495)
 
-The daily attestation failed from 2026-11-13 on cross-spawn, minimatch, glob,
-ws, and tar. None of these copies is bundled into a Worker. Root overrides now
-select these fixed releases:
+The 2026-12-08 attestation (run 48097972931, after the #688 dependency update
+cleared the earlier Hono and OpenTelemetry findings) failed on cross-spawn,
+minimatch, glob, ws, and tar. None of these copies is bundled into a Worker.
+Root overrides now select these fixed releases:
 
-| Dependency  | Fixed version | Consumers                                                             | Advisories                                                                                                                                                                                                                   |
-| ----------- | ------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| cross-spawn | 7.1.2         | jscpd, Stryker                                                        | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
-| minimatch   | 11.0.10       | Stryker; glob under Sentry's bundler plugin                           | [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)                                                                           |
-| glob        | 14.0.7        | Sentry's bundler plugin                                               | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)                                                                           |
-| ws          | 8.23.1        | miniflare, Cloudflare's Vite plugin, jsdom, puppeteer-core, socket.io | [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)                                                                                                                                                     |
+| Dependency  | Fixed version | Consumers                                                      | Advisories                                                                                                                                                                                                                   |
+| ----------- | ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cross-spawn | 7.1.2         | jscpd, Stryker                                                 | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
+| minimatch   | 11.0.10       | Stryker; glob under Sentry's bundler plugin                    | [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)                                                                           |
+| glob        | 14.0.7        | Sentry's bundler plugin                                        | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)                                                                           |
+| ws          | 8.23.1        | miniflare, Cloudflare's Vite plugin, puppeteer-core, socket.io | [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)                                                                                                                                                     |
 
 The cross-spawn advisories affect only Windows. The glob-scoped minimatch pin
 was removed because glob 14.0.7 requires minimatch ^11.0.5 and resolves the

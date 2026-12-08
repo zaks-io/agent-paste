@@ -135,7 +135,6 @@
       "esbuild": "0.28.2",
       "fast-uri": "3.1.9",
       "js-yaml": "4.3.2",
-      "jsdom>ws": "^8.23.0",
       "knip>smol-toml": "1.9.0",
       "lighthouse>@sentry/node": "10.61.0",
       "lighthouse>puppeteer-core": "25.9.0",
