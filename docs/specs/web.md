@@ -27,3 +27,12 @@ management surface.
 
 All durable dashboard reads and writes go through `api`. The web Worker owns
 session handling, SSR, and dashboard security headers only.
+
+## Dashboard sessions
+
+AuthKit verifies the WorkOS user access token before accepting a session cookie.
+Session tokens require a session ID, an authentication timestamp, and an
+allowed signing algorithm. WorkOS service tokens cannot establish dashboard
+sessions. The dashboard uses a confidential client and requires the WorkOS API
+key. Its sign-in route validates the return path before passing it to AuthKit,
+which also constrains the callback return path to the dashboard origin.

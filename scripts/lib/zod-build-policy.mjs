@@ -25,11 +25,11 @@ const configParsers = {
 
 export const zodBuildConsumers = [
   "@agent-paste/web@0.0.0>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-generator@1.169.0>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-generator@1.169.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.12.1>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-generator@1.169.0>zod@4.6.7",
   "@agent-paste/web@0.0.0>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.12.1>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>zod@4.6.7",
   "@agent-paste/web@0.0.0>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-plugin@1.170.0>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-plugin@1.170.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.12.1>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-plugin@1.170.0>zod@4.6.7",
 ].map((path) => {
   const expectedPath = path.split(">");
   return {

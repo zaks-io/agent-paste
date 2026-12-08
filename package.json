@@ -94,7 +94,8 @@
     "@cloudflare/workers-types": "^4.20260521.1",
     "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "catalog:",
-    "@workos/authkit-session": "0.5.2",
+    "@workos-inc/node": "^12.4.1",
+    "@workos/authkit-session": "0.9.2",
     "chrome-launcher": "^1.2.3",
     "dependency-cruiser": "^17.4.3",
     "istanbul-lib-coverage": "^3.2.2",
@@ -151,7 +152,6 @@
       "zod@>=4.0.0 <5.0.0": "4.6.7"
     },
     "patchedDependencies": {
-      "@workos/authkit-tanstack-react-start@0.8.3": "patches/@workos__authkit-tanstack-react-start@0.8.3.patch",
       "braces@3.0.3": "patches/braces@3.0.3.patch",
       "picomatch@2.3.2": "patches/picomatch@2.3.2.patch",
       "picomatch@4.0.4": "patches/picomatch@4.0.4.patch",
