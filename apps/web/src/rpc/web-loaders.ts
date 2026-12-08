@@ -22,7 +22,7 @@ export const loadRootAuthFn = createServerFn({ method: "GET" }).handler(async ()
 });
 
 export const loadAuthedSessionFn = createServerFn({ method: "GET" })
-  .inputValidator((input: { allowGuest?: boolean; returnPathname?: string }) => input)
+  .validator((input: { allowGuest?: boolean; returnPathname?: string }) => input)
   .handler(async ({ data }) => {
     const { loadAuthedSession } = await import("../server/web-loaders");
     return loadAuthedSession(data);
@@ -44,7 +44,7 @@ export const listArtifactsFn = createServerFn({ method: "GET" }).handler(async (
 });
 
 export const getArtifactFn = createServerFn({ method: "GET" })
-  .inputValidator((input: { artifactId: string }) => input)
+  .validator((input: { artifactId: string }) => input)
   .handler(async ({ data }) => {
     const { getArtifact } = await import("../server/web-loaders");
     return getArtifact(data);
@@ -71,14 +71,14 @@ export const loadBillingFn = createServerFn({ method: "GET" }).handler(async () 
 });
 
 export const activateBillingReturnFn = createServerFn({ method: "GET" })
-  .inputValidator((input: { sessionId: string }) => input)
+  .validator((input: { sessionId: string }) => input)
   .handler(async ({ data }) => {
     const { activateBillingReturn } = await import("../server/web-loaders");
     return activateBillingReturn(data);
   });
 
 export const loadAdminFn = createServerFn({ method: "GET" })
-  .inputValidator((search: OperatorEventSearch) => search)
+  .validator((search: OperatorEventSearch) => search)
   .handler(async ({ data }) => {
     const { loadAdmin } = await import("../server/web-loaders");
     return loadAdmin(data);

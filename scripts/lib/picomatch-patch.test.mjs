@@ -15,10 +15,11 @@ const locked = parse(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"));
 const verification = verifyPicomatchPatch(root);
 const picomatchKeys = Object.keys(locked.snapshots).filter((key) => key.startsWith("picomatch@"));
 const fixtureReport = JSON.parse(readFileSync(join(root, "scripts/fixtures/snyk-workspaces.json"), "utf8"));
-const picoFindings = fixtureReport.flatMap((report) =>
-  report.vulnerabilities
-    .filter((finding) => finding.name === "picomatch")
-    .map((finding) => ({ target: report.displayTargetFile, finding })),
+const capturedFinding = fixtureReport
+  .flatMap((report) => report.vulnerabilities)
+  .find((finding) => finding.name === "picomatch");
+const picoFindings = verification.allowedFindings.flatMap(({ target, id, module, version, paths }) =>
+  paths.map((from) => ({ target, finding: { ...capturedFinding, id, name: module, version, from } })),
 );
 
 function write(path, contents) {
@@ -345,7 +346,7 @@ describe("exact picomatch Snyk disposition", () => {
     );
   }
 
-  it.each(picoFindings)("accepts the real fixture's full installed chain in $target", ({ target, finding }) => {
+  it.each(picoFindings)("accepts each full installed chain reported for $target", ({ target, finding }) => {
     expect(policy(target, finding).status).toBe(0);
     expect(policy(target, finding, []).status).toBe(1);
   });

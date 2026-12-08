@@ -67,7 +67,7 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     const builder = {
-      inputValidator: () => builder,
+      validator: () => builder,
       handler: (handler: (input?: unknown) => unknown) => (input?: unknown) => handler(input),
     };
     return builder;

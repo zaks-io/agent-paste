@@ -11,25 +11,25 @@ import { resolveBracesConsumer } from "./braces-patch.mjs";
 const configParsers = {
   "@tanstack/start-plugin-core": [
     "dist/esm/schema.js",
-    "9196384bf54560b159fb787d337dbb1ee87d46b892d62c23d8f5db3d71b67753",
+    "879d2e58ae9616896cf3f15de695b1cd13c7bc5ff4ecd5f906ad1862764d1c3b",
   ],
   "@tanstack/router-generator": [
     "dist/esm/config.js",
-    "0d80d6b251c6cd15493c45e97e17185966b9d65752492807c6d4c114b0dc5cb3",
+    "83c64f325f503d73a3774ce559595a6897d161594fce1772322a81c5dacb9fec",
   ],
   "@tanstack/router-plugin": [
     "dist/esm/core/config.js",
-    "1139a693e77e76ef03ccd117e8c01ce84fbab687fd206d9ed0692c94fd6a9188",
+    "83a4c7403d5c38abad88485f38b0610504ae144c603f9bae43cd358ae2102483",
   ],
 };
 
 export const zodBuildConsumers = [
-  "@agent-paste/web@0.0.0>@tanstack/react-start@1.168.60>@tanstack/react-start-rsc@0.1.59>@tanstack/start-plugin-core@1.171.49>@tanstack/router-generator@1.167.40>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.168.60>@tanstack/react-start-rsc@0.1.59>@tanstack/start-plugin-core@1.171.49>@tanstack/router-generator@1.167.40>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@tanstack/react-start@1.168.60>@tanstack/react-start-rsc@0.1.59>@tanstack/start-plugin-core@1.171.49>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.168.60>@tanstack/react-start-rsc@0.1.59>@tanstack/start-plugin-core@1.171.49>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@tanstack/react-start@1.168.60>@tanstack/react-start-rsc@0.1.59>@tanstack/start-plugin-core@1.171.49>@tanstack/router-plugin@1.168.42>zod@4.6.7",
-  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.168.60>@tanstack/react-start-rsc@0.1.59>@tanstack/start-plugin-core@1.171.49>@tanstack/router-plugin@1.168.42>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-generator@1.169.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-generator@1.169.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-plugin@1.170.0>zod@4.6.7",
+  "@agent-paste/web@0.0.0>@workos/authkit-tanstack-react-start@0.8.3>@tanstack/react-start@1.170.0>@tanstack/react-start-rsc@0.1.69>@tanstack/start-plugin-core@1.173.0>@tanstack/router-plugin@1.170.0>zod@4.6.7",
 ].map((path) => {
   const expectedPath = path.split(">");
   return {
