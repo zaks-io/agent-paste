@@ -43,7 +43,8 @@ const webConsumers = [
   ["@tanstack/start-plugin-core", "@tanstack/router-plugin", "unplugin", "vite", "picomatch"],
 ];
 export const picomatchConsumers = [
-  { workspace: "apps/evals", chain: ["@daytona/sdk", "fast-glob", "micromatch", "picomatch"] },
+  { workspace: "apps/evals", chain: ["@daytona/sdk", "tinyglobby", "picomatch"] },
+  { workspace: "apps/evals", chain: ["@daytona/sdk", "tinyglobby", "fdir", "picomatch"] },
   ...[[], ["@workos/authkit-tanstack-react-start"]].flatMap((prefix) =>
     webConsumers.map((tail) => ({
       workspace: "apps/web",

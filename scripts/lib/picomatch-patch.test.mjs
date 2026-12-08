@@ -102,7 +102,7 @@ describe("installed picomatch repeated extglob mitigation", () => {
   it("verifies all three hashes, registrations, both YAML graphs and actual installed copies", () => {
     expect(verification.verifiedCopies).toHaveLength(3);
     expect(Object.keys(verification.hashes)).toEqual(["2.3.2", "4.0.4", "4.0.7"]);
-    expect(verification.allowedFindings).toHaveLength(11);
+    expect(verification.allowedFindings).toHaveLength(12);
   });
 
   it.each(verification.verifiedCopies)("rejects attacks in a bounded child through %s", (directory) => {

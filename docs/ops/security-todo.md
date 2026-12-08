@@ -41,8 +41,8 @@ Direct payload regressions showed that Seroval 1.6.3 still assimilated callable
 thenables and accepted array-like TypedArray sources. Version 1.6.8 rejects both
 payloads, so the override uses that release rather than the advisory minimum.
 
-Seroval runs in the web dashboard's TanStack serialization path. Shell-quote
-belongs to the eval runner's Daytona SDK. The remaining dependencies support
+Seroval runs in the web dashboard's TanStack serialization path. Daytona 0.234.1
+requires shell-quote 1.12.0, so its security override was raised from 1.11.0. The remaining dependencies support
 repository checks and builds. These fixes do not change scanner thresholds or
 the verified braces mitigation below. The temporary age exception for
 `source-map-js@1.2.2` was removed after the release cleared pnpm's seven-day delay.
@@ -109,7 +109,7 @@ Unknown versions, unpatched active copies, changed code, or lock drift fail
 verification. Inactive pnpm store directories do not grant a disposition.
 
 Only after that verification does Snyk receive dispositions for the exact
-advisory, package, installed versions, manifest targets, and eleven complete
+advisory, package, installed versions, manifest targets, and twelve complete
 versioned report paths under evals and the web build. Unmatched findings remain
 blockers and raw reports are preserved. Remove the patches, verifier,
 dispositions, and regression tests together after an upstream fix is reviewed
@@ -241,6 +241,12 @@ the Vite and Vitest manifest ranges select the rest in the lockfile without new
 overrides. The other packages support evals, mutation testing, builds, and
 tests.
 
+Daytona 0.234.1 requires OpenTelemetry 3.x and exporter packages in the 0.301.x
+line. The existing pins apply below those new lines to retain the fixes for
+older consumers. The eval workspace provides OpenTelemetry API 1.10 for
+Daytona. The root peer and the scoped Sentry Node 10 override keep
+Lighthouse's SDK 2.x consumers on API 1.9.1.
+
 ## Braces depth patch (AP-456)
 
 `braces@3.0.3` has no upstream fix for
@@ -253,9 +259,8 @@ above 100 before an AST reaches those walkers. Normal glob patterns and depth
 100 remain supported. Directly supplied, hand-crafted ASTs are outside this
 mitigation; current micromatch consumers pass strings.
 
-The patch covers root jscpd and the eval runner's Daytona SDK. The AP-481
-TanStack Start update moved its build tooling to chokidar 5, which no longer
-depends on braces, so those paths are gone. Before any scanner disposition, `scripts/lib/braces-patch.mjs`
+Root jscpd is the remaining braces consumer. Daytona 0.234.1 uses tinyglobby in the
+eval runner, and TanStack Start uses chokidar 5 in the web build. Before any scanner disposition, `scripts/lib/braces-patch.mjs`
 checks the registered patch and its digest, both repository and installed pnpm
 locks, every resolved consumer's parser digest/version, rejection through parse,
 compile, expand, and stringify, and an ordinary expansion. Missing or modified
