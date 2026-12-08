@@ -75,13 +75,11 @@ describe("dependency security regressions", () => {
   });
 
   it.each([Minimatch, strykerMinimatch.Minimatch])(
-    "honors the pattern budget when preprocessing globstar-parent segments",
+    "rejects globstar-parent preprocessing beyond the pattern budget",
     (Matcher) => {
-      const matcher = new Matcher("a/**/../b/**/../c/**/../file.js", {
-        optimizationLevel: 2,
-        braceExpandMax: 2,
-      });
-      expect(matcher.globParts.length).toBeLessThanOrEqual(2);
+      expect(() => new Matcher("a/**/../b/**/../c/**/../file.js", { optimizationLevel: 2, braceExpandMax: 2 })).toThrow(
+        RangeError,
+      );
       const ordinary = new Matcher("src/**/*.ts");
       expect(ordinary.match("src/nested/file.ts")).toBe(true);
       expect(ordinary.match("src/nested/file.js")).toBe(false);
