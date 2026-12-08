@@ -53,7 +53,7 @@ export const VERSIONED_SECRET_PROFILES: Record<VersionedSecretProfileId, Version
       { app: "jobs", worker: "agent-paste-jobs" },
     ],
     drainHint:
-      "After flip, wait for a jobs cron.content_capability_resign event with signing_kid: 2, complete: true, and raced: 0 before drop.",
+      "After flip, wait for a jobs cron.content_capability_resign event from a tick at least 15 minutes after flip with signing_kid: 2, complete: true, and raced: 0 before drop.",
   },
   "upload-signing": {
     id: "upload-signing",

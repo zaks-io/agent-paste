@@ -347,8 +347,8 @@ untrusted input and follow the validation rules from
 During content-signing overlap, the hourly `jobs` Worker re-signs valid capability
 manifest tokens once signing flips to the newest key. It preserves the token
 payload, including `exp: null` for pinned Artifacts, and uses the R2 ETag to avoid
-overwriting concurrent updates. Operators wait for a complete pass with no races
-before retiring the old key. See the [rotation runbook](../ops/runbook-rotation.md#rotate-content-signing).
+overwriting concurrent updates. Operators wait for a complete pass with no races,
+from a tick at least 15 minutes after the flip, before retiring the old key. See the [rotation runbook](../ops/runbook-rotation.md#rotate-content-signing).
 
 Env-scoped purge prefixes for jobs and invalidation:
 
