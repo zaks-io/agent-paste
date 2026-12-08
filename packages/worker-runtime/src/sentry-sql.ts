@@ -81,7 +81,7 @@ function activeSentryTraceId(): string | undefined {
   if (!activeSpan) {
     return undefined;
   }
-  const traceId = Sentry.spanToJSON(activeSpan).trace_id;
+  const traceId = Sentry.spanToStaticSpanJSON(activeSpan).trace_id;
   return typeof traceId === "string" && traceId.length > 0 ? traceId : undefined;
 }
 

@@ -158,7 +158,7 @@ describe("applyUnifiedDiff", () => {
     ].join("\n");
     const expected = [
       "function greet(name) {",
-      "  console.log(`Hello, ${name}!`);",
+      `  console.log(\`Hello, \${name}!\`);`,
       "}",
       "",
       "function farewell(name) {",
@@ -175,7 +175,7 @@ describe("applyUnifiedDiff", () => {
       "@@ -1,5 +1,5 @@\n" +
       " function greet(name) {\n" +
       '-  console.log("Hello, " + name);\n' +
-      "+  console.log(`Hello, ${name}!`);\n" +
+      `+  console.log(\`Hello, \${name}!\`);\n` +
       " }\n" +
       " \n" +
       " function farewell(name) {\n" +

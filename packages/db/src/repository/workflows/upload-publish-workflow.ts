@@ -129,7 +129,7 @@ export async function peekPublishWriteGate(
   return ctx.uow.read(workspaceScope(input.actor.workspace_id), async (entities) => {
     const workspace = await ctx.mustWorkspace(entities, input.actor.workspace_id);
     const artifact = await entities.artifacts.findById(input.artifactId, input.actor.workspace_id);
-    if (!artifact || artifact.status !== "active") {
+    if (artifact?.status !== "active") {
       return null;
     }
     const revision = await entities.revisions.findById(input.revisionId, input.actor.workspace_id);
@@ -168,7 +168,7 @@ type PublishRevisionInput = {
 async function loadActivePublishTargets(entities: Entities, ctx: RepositoryCoreContext, input: PublishRevisionInput) {
   const workspace = await ctx.mustWorkspace(entities, input.actor.workspace_id);
   const artifact = await entities.artifacts.findById(input.artifactId, input.actor.workspace_id);
-  if (!artifact || artifact.status !== "active") {
+  if (artifact?.status !== "active") {
     repositoryError("artifact_not_found");
   }
   const revision = await entities.revisions.findById(input.revisionId, input.actor.workspace_id);
@@ -392,7 +392,7 @@ export async function getPublicAgentView(ctx: RepositoryCoreContext, input: { to
   const requestedRevisionId = dotIndex === -1 ? undefined : input.token.slice(dotIndex + 1);
   return ctx.uow.read(PLATFORM_SCOPE, async (entities) => {
     const artifact = await entities.artifacts.findById(artifactId);
-    if (!artifact || artifact.status !== "active" || isArtifactExpired(artifact, Date.now())) {
+    if (artifact?.status !== "active" || isArtifactExpired(artifact, Date.now())) {
       return null;
     }
     const platformLockdown = await agentViewPlatformLockdownState(entities, {
@@ -445,7 +445,7 @@ export async function getAgentView(
 
   return ctx.uow.read(workspaceScope(input.actor.workspace_id), async (entities) => {
     const artifact = await entities.artifacts.findById(input.artifactId, input.actor.workspace_id);
-    if (!artifact || artifact.status !== "active" || isArtifactExpired(artifact, Date.now())) {
+    if (artifact?.status !== "active" || isArtifactExpired(artifact, Date.now())) {
       return null;
     }
     const lockdown = agentViewLockdownState(artifact, platformLockdown);

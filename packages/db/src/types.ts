@@ -7,8 +7,6 @@ export type {
   SqlQueryConnection,
   SqlQueryInstrumentation,
   SqlQueryResult,
-  SqlQuerySource,
-  SqlTraceIdProvider,
   SqlValue,
 } from "./sql-types.js";
 

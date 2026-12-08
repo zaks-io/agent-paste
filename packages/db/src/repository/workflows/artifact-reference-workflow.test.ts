@@ -63,21 +63,21 @@ describe("resolveArtifactReference", () => {
     ).resolves.toBeNull();
   });
 
-  it.each([
-    capabilityId.toUpperCase(),
-    `${capabilityId.toUpperCase()}-PREVIEW`,
-  ])("resolves the current environment's bare capability label: %s", async (reference) => {
-    const repo = new LocalRepository({ apiKeyPepper: "pepper" });
-    repo.artifacts.set(artifactId, artifact("workspace_a"));
-    await expect(
-      repo.resolveArtifactReference({
-        actor: actor("workspace_a"),
-        reference,
-        capabilityDomain: "agent-paste.link",
-        capabilityHostSuffix: "-preview",
-      }),
-    ).resolves.toBe(artifactId);
-  });
+  it.each([capabilityId.toUpperCase(), `${capabilityId.toUpperCase()}-PREVIEW`])(
+    "resolves the current environment's bare capability label: %s",
+    async (reference) => {
+      const repo = new LocalRepository({ apiKeyPepper: "pepper" });
+      repo.artifacts.set(artifactId, artifact("workspace_a"));
+      await expect(
+        repo.resolveArtifactReference({
+          actor: actor("workspace_a"),
+          reference,
+          capabilityDomain: "agent-paste.link",
+          capabilityHostSuffix: "-preview",
+        }),
+      ).resolves.toBe(artifactId);
+    },
+  );
 
   it("resolves legacy hexadecimal capability labels case-insensitively", async () => {
     const repo = new LocalRepository({ apiKeyPepper: "pepper" });

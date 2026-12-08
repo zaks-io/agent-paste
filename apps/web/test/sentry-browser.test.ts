@@ -1,8 +1,11 @@
+import { SENTRY_DATA_COLLECTION } from "@agent-paste/worker-runtime/sentry-data-collection";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sentry = vi.hoisted(() => ({
   captureException: vi.fn(),
   init: vi.fn(),
+  browserSessionIntegration: vi.fn(() => "route-session"),
+  withStaticSpan: (hook: unknown) => hook,
   tanstackRouterBrowserTracingIntegration: vi.fn(() => "router-integration"),
 }));
 
@@ -19,6 +22,12 @@ describe("browser Sentry", () => {
     const { initBrowserSentry } = await import("../src/lib/sentry-browser");
     initBrowserSentry({ dsn: "https://sentry.test/dsn", environment: "test", tracesSampleRate: 0.25 }, {});
     expect(sentry.init.mock.calls[0]?.[0].tracesSampleRate).toBe(0.25);
+  });
+
+  it("applies the shared data collection policy instead of Sentry's collect-all defaults", async () => {
+    const { initBrowserSentry } = await import("../src/lib/sentry-browser");
+    initBrowserSentry({ dsn: "https://sentry.test/dsn" }, {});
+    expect(sentry.init.mock.calls[0]?.[0].dataCollection).toEqual(SENTRY_DATA_COLLECTION);
   });
 
   it("identifies browser errors and spans with the service and configured release", async () => {

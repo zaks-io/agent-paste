@@ -7,7 +7,7 @@ export { contentBlobQueries } from "./content-blobs.js";
 export { operationEventQueries } from "./operation-events.js";
 export { platformLockdownQueries } from "./platform-lockdowns.js";
 export { reparentTenantContent } from "./reparent.js";
-export { revisionQueries, toRevisionSummary } from "./revisions.js";
+export { revisionQueries } from "./revisions.js";
 export { safetyWarningQueries } from "./safety-warnings.js";
 export { uploadSessionFileQueries, uploadSessionQueries } from "./upload-sessions.js";
 export { workspaceMemberQueries } from "./workspace-members.js";

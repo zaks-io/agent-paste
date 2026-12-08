@@ -25,14 +25,14 @@
 // Every other error (query, constraint, auth) is rethrown immediately: fail
 // fast, fail loud.
 
-// Raised by postgres.js (connection.js:262 / errors.js) only at connect time,
+// Raised by postgres.js 4 (src/startup.js) only at connect time,
 // and the wording Cloudflare Hyperdrive surfaces when a cold-start connect times
 // out. Safe to retry anywhere because no statement has executed yet.
 const ESTABLISHMENT_CODES = new Set(["CONNECT_TIMEOUT"]);
 const ESTABLISHMENT_MESSAGE = /timed out while creating a new server connection|econnrefused/i;
 
 // Additional codes postgres.js raises when an already-open socket drops
-// (connection.js:425/453). Retryable for a single query, NOT for a transaction.
+// (src/connection.js). Retryable for a single query, NOT for a transaction.
 const MIDFLIGHT_DROP_CODES = new Set(["CONNECTION_CLOSED", "CONNECTION_DESTROYED"]);
 
 function errorCode(error: unknown): string | undefined {

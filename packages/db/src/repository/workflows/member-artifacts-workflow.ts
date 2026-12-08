@@ -76,7 +76,7 @@ export async function updateArtifactDisplayMetadata(
     },
     async (entities) => {
       const artifact = await entities.artifacts.findById(input.artifactId, input.actor.workspace_id);
-      if (!artifact || artifact.status !== "active") {
+      if (artifact?.status !== "active") {
         repositoryError("artifact_not_found");
       }
       await entities.artifacts.updateTitle(artifact.id, input.actor.workspace_id, input.title, now);

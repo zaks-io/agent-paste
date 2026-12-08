@@ -17,7 +17,7 @@ export default mergeConfig(
     },
     test: {
       globals: true,
-      setupFiles: ["./test/setup.ts"],
+      setupFiles: [resolve(webRoot, "test/setup.ts")],
       server: {
         deps: {
           inline: ["@workos/authkit-session", "@workos/authkit-tanstack-react-start"],

@@ -4,7 +4,7 @@ import path from "node:path";
 import { Mebibytes } from "@agent-paste/contracts/common";
 import type { UsagePolicy } from "@agent-paste/contracts/workspace";
 import { contentTypeForPath } from "@agent-paste/storage";
-import { FsSafeError } from "@openclaw/fs-safe";
+import { FsSafeError } from "@openclaw/fs-safe/errors";
 import { root as openSafeRoot, type Root } from "@openclaw/fs-safe/root";
 
 // Absolute per-file ceiling, matching the contract's hard maximum

@@ -231,7 +231,7 @@ describe("runPublish", () => {
       patch: { baseSha256: "b".repeat(64) as never, resultSha256: "c".repeat(64) as never },
     });
     await runPublish(transport, input({ files: [patched], baseRevisionId: REVISION_ID as never }));
-    const entry = (createUploadSession.mock.calls[0]?.[0] as { files: Record<string, unknown>[] }).files[0];
+    const entry = createUploadSession.mock.calls[0]?.[0]?.files[0];
     expect(entry).toEqual({
       path: "index.md",
       size_bytes: 11,

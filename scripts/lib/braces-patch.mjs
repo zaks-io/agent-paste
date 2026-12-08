@@ -11,7 +11,6 @@ const PARSER_SHA256 = "f4abd91a55191aeb16a28d84f43d2ab57b0f1888e49f7c276c9698bbe
 // TanStack now uses Chokidar 5, which no longer depends on braces.
 export const bracesConsumers = [
   { workspace: ".", chain: ["jscpd", "@jscpd/finder", "fast-glob", "micromatch", "braces"] },
-  { workspace: "apps/evals", chain: ["@daytona/sdk", "fast-glob", "micromatch", "braces"] },
 ];
 
 export const bracesFinding = {

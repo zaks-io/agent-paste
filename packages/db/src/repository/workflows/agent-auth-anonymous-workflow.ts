@@ -249,7 +249,7 @@ export async function completeAgentAuthAnonymousClaim(
     },
     async (entities) => {
       const registration = await entities.agentAuth.findRegistrationById(prepared.registration.id);
-      if (!registration || registration.registration_type !== "anonymous") {
+      if (registration?.registration_type !== "anonymous") {
         return null;
       }
       if (registration.status !== "anonymous_claiming" && registration.status !== "verified") {

@@ -38,7 +38,7 @@ async function resolveMcpPrincipal(
     return { ok: false, code: "database_unavailable" } as const;
   }
   const actor = await db.getWebMemberByWorkOsUserId({ workosUserId: workOsUserId });
-  if (!actor || actor.type !== "member") {
+  if (actor?.type !== "member") {
     return { ok: false, code: "forbidden" } as const;
   }
   return {

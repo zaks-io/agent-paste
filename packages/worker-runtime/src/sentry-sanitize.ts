@@ -1,7 +1,7 @@
-import type { Breadcrumb, CloudflareOptions, ErrorEvent, Event } from "@sentry/cloudflare";
+import type { Breadcrumb, ErrorEvent, Event, spanToStaticSpanJSON } from "@sentry/cloudflare";
 import { contentCapabilityIdFromValue, isSensitiveKey, normalizeKey, pathFromUrl, sanitizeString } from "./logging.js";
 
-type SentrySpan = Parameters<NonNullable<CloudflareOptions["beforeSendSpan"]>>[0];
+type SentrySpan = ReturnType<typeof spanToStaticSpanJSON>;
 type SentryTraceContext = NonNullable<NonNullable<ErrorEvent["contexts"]>["trace"]>;
 const TRACE_ID_PATTERN = /^[0-9a-f]{32}$/iu;
 const SPAN_ID_PATTERN = /^[0-9a-f]{16}$/iu;

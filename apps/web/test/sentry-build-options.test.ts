@@ -8,24 +8,15 @@ describe("Sentry build release", () => {
     const options = sentryBuildOptions({ SENTRY_AUTH_TOKEN: "test-token", SENTRY_RELEASE: sha });
     if (!options) throw new Error("Expected Sentry upload options");
     const plugin = sentryTanstackStart({ ...options, telemetry: false }).find(
-      (plugin) => plugin.name === "sentry-vite-plugin",
+      ({ name }) => name === "sentry-tanstackstart-server-entry-tunnel",
     );
-    const renderChunk = plugin?.renderChunk;
-    if (typeof renderChunk !== "function") throw new Error("Expected installed Sentry render hook");
-    const result = await Reflect.apply(renderChunk, {}, [
-      'console.log("app");',
-      {
-        fileName: "assets/test.js",
-        type: "chunk",
-        isEntry: true,
-        facadeModuleId: "test.ts",
-        name: "test",
-        exports: [],
-        modules: {},
-      },
-      {},
-    ]);
-    expect(result.code).toContain(sha);
+    if (typeof plugin?.resolveId !== "function" || typeof plugin.load !== "function") {
+      throw new Error("Expected Sentry server entry hooks");
+    }
+    const id = Reflect.apply(plugin.resolveId, {}, ["virtual:sentry-tanstackstart-release"]);
+    expect(id).toBeTruthy();
+    const release = await Reflect.apply(plugin.load, {}, [id]);
+    expect(release).toContain(sha);
   });
 
   it("skips uploads without a token", () => {

@@ -10,7 +10,7 @@ import { resolveBracesConsumer } from "./braces-patch.mjs";
 
 // No Zod 3 release fixes GHSA-mrhx-c7xc-m3w5. Every chromium-bidi release that moved to Zod 4
 // lacks the trusted-publisher provenance 17.0.2 has, so trustPolicy: no-downgrade rejects it.
-const reviewedChain = ["lighthouse@13.4.1", "puppeteer-core@25.9.0", "chromium-bidi@17.0.2", "zod@3.25.76"];
+const reviewedChain = ["lighthouse@13.5.0", "puppeteer-core@25.9.0", "chromium-bidi@17.0.2", "zod@3.25.76"];
 const chainNames = reviewedChain.map((entry) => entry.slice(0, entry.lastIndexOf("@")));
 const BIDI_BRIDGE = "lib/puppeteer/bidi/bidi.js";
 

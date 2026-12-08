@@ -117,17 +117,16 @@ describe("feedback command", () => {
     expect(await requests[0]?.json()).toMatchObject({ body: "friction café" });
   });
 
-  it.each([
-    new Uint8Array(),
-    new TextEncoder().encode("x".repeat(10001)),
-    new Uint8Array([0xff]),
-  ])("rejects empty, oversized, or invalid UTF-8 stdin", async (bytes) => {
-    mockStdin([bytes]);
-    const { client, requests } = clientFor();
-    const error = await feedback(parseArgs(["feedback"]), client).catch((error: unknown) => error);
-    expect(exitCodeFor(error)).toBe(4);
-    expect(requests).toHaveLength(0);
-  });
+  it.each([new Uint8Array(), new TextEncoder().encode("x".repeat(10001)), new Uint8Array([0xff])])(
+    "rejects empty, oversized, or invalid UTF-8 stdin",
+    async (bytes) => {
+      mockStdin([bytes]);
+      const { client, requests } = clientFor();
+      const error = await feedback(parseArgs(["feedback"]), client).catch((error: unknown) => error);
+      expect(exitCodeFor(error)).toBe(4);
+      expect(requests).toHaveLength(0);
+    },
+  );
 
   it("requires a body at an interactive terminal instead of hanging", async () => {
     Object.defineProperty(process.stdin, "isTTY", { value: true, configurable: true });

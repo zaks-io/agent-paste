@@ -12,11 +12,6 @@ const patches = {
     parser: "5afb6f8658017f5dc62c7800410f44723bd30a3b1c1d1f2ccd3437830c09a3ee",
     runtime: "2e96d8a62b663decff1fd2b8429b44d0694f552fb32d282ddd7c778f52f0c148",
   },
-  "4.0.4": {
-    patch: "2f81dd7db0d560ea6217271b602cb3f35b6968cbbab93f8fa859fc7865ada511",
-    parser: "8910ec561081e0ec16d2dda4a25513805759a9f78f29194048f3caabe7c6e4ae",
-    runtime: "a5a2b8534bfe8bfe92c93133a04b8e5e2b0d66bbd228a3a56be3ffece97110ac",
-  },
   "4.0.7": {
     patch: "a7fe1d1bf56620d20545087d980a5fb58959bb79b63bc900ebd9a9ba5e4e0434",
     parser: "2ca4cf3aae7635fc647695b6987ec65df74affae9ba49109496af8fe477ebeac",
@@ -43,7 +38,8 @@ const webConsumers = [
   ["@tanstack/start-plugin-core", "@tanstack/router-plugin", "unplugin", "vite", "picomatch"],
 ];
 export const picomatchConsumers = [
-  { workspace: "apps/evals", chain: ["@daytona/sdk", "fast-glob", "micromatch", "picomatch"] },
+  { workspace: "apps/evals", chain: ["@daytona/sdk", "tinyglobby", "picomatch"] },
+  { workspace: "apps/evals", chain: ["@daytona/sdk", "tinyglobby", "fdir", "picomatch"] },
   ...[[], ["@workos/authkit-tanstack-react-start"]].flatMap((prefix) =>
     webConsumers.map((tail) => ({
       workspace: "apps/web",

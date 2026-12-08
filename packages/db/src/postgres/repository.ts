@@ -1,6 +1,6 @@
 import { RepositoryCore } from "../repository/core.js";
 import { PostgresUnitOfWork } from "../repository/postgres-unit-of-work.js";
-import type { RepositoryOptions, SqlExecutor, SqlValue } from "../types.js";
+import type { RepositoryOptions, SqlExecutor } from "../types.js";
 import type { DrizzleConnection } from "./drizzle.js";
 
 // Postgres-backed Repository. All domain logic lives in RepositoryCore; this subclass
@@ -10,6 +10,3 @@ export class PostgresRepository extends RepositoryCore {
     super(new PostgresUnitOfWork(connection), options);
   }
 }
-
-// Re-export type for legacy SqlValue users
-export type { SqlValue };

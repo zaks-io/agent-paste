@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,7 +27,8 @@ function extractActionsFromContent(content: string): Set<string> {
   const actions = new Set<string>();
 
   for (const match of content.matchAll(/action:\s*["']([a-z][a-z0-9_.]*)["']/g)) {
-    actions.add(match[1]!);
+    assert.ok(match[1]);
+    actions.add(match[1]);
   }
 
   for (const line of content.split("\n")) {
@@ -34,7 +36,8 @@ function extractActionsFromContent(content: string): Set<string> {
       continue;
     }
     for (const match of line.matchAll(/"([a-z][a-z0-9_.]*)"/g)) {
-      const action = match[1]!;
+      const action = match[1];
+      assert.ok(action);
       if (ACTION_LIKE.test(action)) {
         actions.add(action);
       }
@@ -44,7 +47,8 @@ function extractActionsFromContent(content: string): Set<string> {
   if (content.includes("insert into operation_events")) {
     const sqlAction = new RegExp(`'([a-z][a-z0-9_.]*)',\\s*'(?:${TARGET_TYPES})`, "g");
     for (const match of content.matchAll(sqlAction)) {
-      actions.add(match[1]!);
+      assert.ok(match[1]);
+      actions.add(match[1]);
     }
   }
 
@@ -63,7 +67,7 @@ async function walkDirectory(absoluteDir: string, relativeDir: string, actions: 
       await walkDirectory(absolutePath, relativePath, actions);
       continue;
     }
-    if (!entry.name.endsWith(".ts")) {
+    if (!entry.name.endsWith(".ts") || entry.name.endsWith(".d.ts")) {
       continue;
     }
     const content = await readFile(absolutePath, "utf8");

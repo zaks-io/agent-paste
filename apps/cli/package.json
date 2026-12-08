@@ -43,18 +43,21 @@
     "@agent-paste/contracts": "workspace:*",
     "@agent-paste/revise-core": "workspace:*",
     "@agent-paste/storage": "workspace:*",
-    "@openclaw/fs-safe": "0.7.2",
-    "esbuild": "^0.28.1",
+    "@openclaw/fs-safe": "0.27.2",
+    "esbuild": "^0.28.2",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "optionalDependencies": {
-    "@openclaw/fs-safe-darwin-arm64": "0.7.2",
-    "@openclaw/fs-safe-darwin-x64": "0.7.2",
-    "@openclaw/fs-safe-linux-arm64-gnu": "0.7.2",
-    "@openclaw/fs-safe-linux-arm64-musl": "0.7.2",
-    "@openclaw/fs-safe-linux-x64-gnu": "0.7.2",
-    "@openclaw/fs-safe-linux-x64-musl": "0.7.2",
-    "@openclaw/fs-safe-win32-x64-msvc": "0.7.2"
+    "@openclaw/fs-safe-darwin-arm64": "0.27.2",
+    "@openclaw/fs-safe-darwin-x64": "0.27.2",
+    "@openclaw/fs-safe-freebsd-arm64": "0.27.2",
+    "@openclaw/fs-safe-freebsd-x64": "0.27.2",
+    "@openclaw/fs-safe-linux-arm64-gnu": "0.27.2",
+    "@openclaw/fs-safe-linux-arm64-musl": "0.27.2",
+    "@openclaw/fs-safe-linux-x64-gnu": "0.27.2",
+    "@openclaw/fs-safe-linux-x64-musl": "0.27.2",
+    "@openclaw/fs-safe-win32-arm64-msvc": "0.27.2",
+    "@openclaw/fs-safe-win32-x64-msvc": "0.27.2"
   }
 }

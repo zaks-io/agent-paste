@@ -17,11 +17,13 @@ export async function startLocalCloudflareAuth(cookiePassword) {
   const stub = createLocalMcpWorkOsStub(issuer, apiKey, clientId);
   await listenHttpPort(stub.server, port, { envVar: "local Cloudflare auth port", label: "WorkOS fixture" });
   const subject = "user_local_cloudflare";
+  const now = Math.floor(Date.now() / 1000);
   const claims = {
     sub: subject,
     iss: issuer,
     sid: "session_local_cloudflare",
-    exp: Math.floor(Date.now() / 1000) + 86400,
+    auth_time: now,
+    exp: now + 86400,
   };
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   const payload = `${encode({ alg: "RS256", kid: stub.keyId, typ: "JWT" })}.${encode(claims)}`;

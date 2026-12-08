@@ -1,5 +1,3 @@
-export { DEFAULT_EPHEMERAL_PROVISION_LIMIT_PER_MINUTE as EPHEMERAL_PROVISION_LIMIT_PER_MINUTE } from "./ephemeral-provision-config.js";
-
 const WINDOW_MS = 60_000;
 
 type SpentNonce = {

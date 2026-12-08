@@ -24,7 +24,7 @@ function consumerDependency(workspace, chain) {
 
 const shell = consumerDependency("apps/evals", ["@daytona/sdk", "shell-quote"]);
 const seroval = consumerDependency("apps/web", ["@tanstack/react-router", "@tanstack/router-core", "seroval"]);
-const sentryGlobChain = ["@sentry/tanstackstart-react", "@sentry/vite-plugin", "@sentry/bundler-plugin-core", "glob"];
+const sentryGlobChain = ["@sentry/tanstackstart-react", "@sentry/bundler-plugins", "glob"];
 const { glob } = consumerDependency("apps/web", sentryGlobChain);
 const { Minimatch } = consumerDependency("apps/web", [...sentryGlobChain, "minimatch"]);
 const strykerMinimatch = consumerDependency("packages/billing", ["@stryker-mutator/core", "minimatch"]);
@@ -74,19 +74,19 @@ describe("dependency security regressions", () => {
     }
   });
 
-  it.each([
-    Minimatch,
-    strykerMinimatch.Minimatch,
-  ])("honors the pattern budget when preprocessing globstar-parent segments", (Matcher) => {
-    const matcher = new Matcher("a/**/../b/**/../c/**/../file.js", {
-      optimizationLevel: 2,
-      braceExpandMax: 2,
-    });
-    expect(matcher.globParts.length).toBeLessThanOrEqual(2);
-    const ordinary = new Matcher("src/**/*.ts");
-    expect(ordinary.match("src/nested/file.ts")).toBe(true);
-    expect(ordinary.match("src/nested/file.js")).toBe(false);
-  });
+  it.each([Minimatch, strykerMinimatch.Minimatch])(
+    "honors the pattern budget when preprocessing globstar-parent segments",
+    (Matcher) => {
+      const matcher = new Matcher("a/**/../b/**/../c/**/../file.js", {
+        optimizationLevel: 2,
+        braceExpandMax: 2,
+      });
+      expect(matcher.globParts.length).toBeLessThanOrEqual(2);
+      const ordinary = new Matcher("src/**/*.ts");
+      expect(ordinary.match("src/nested/file.ts")).toBe(true);
+      expect(ordinary.match("src/nested/file.js")).toBe(false);
+    },
+  );
 
   it("discovers source-map upload assets using Sentry's glob options", async () => {
     const directory = mkdtempSync(join(tmpdir(), "security-sentry-assets-"));
@@ -208,15 +208,14 @@ describe("dependency security regressions", () => {
     expect(() => seroval.fromJSON(payload)).toThrow();
   });
 
-  it.each([
-    -1,
-    4,
-    Number.MAX_SAFE_INTEGER,
-  ])("rejects invalid TypedArray length %s for a three-byte buffer", (length) => {
-    const payload = seroval.toJSON(new Uint8Array([1, 2, 3]));
-    payload.t.l = length;
-    expect(() => seroval.fromJSON(payload)).toThrow();
-  });
+  it.each([-1, 4, Number.MAX_SAFE_INTEGER])(
+    "rejects invalid TypedArray length %s for a three-byte buffer",
+    (length) => {
+      const payload = seroval.toJSON(new Uint8Array([1, 2, 3]));
+      payload.t.l = length;
+      expect(() => seroval.fromJSON(payload)).toThrow();
+    },
+  );
 
   it("keeps a RegExp source from opening markup inside the serialized script", () => {
     // GHSA-9wx9-5pv9-3349: a `<` in a RegExp source was written verbatim into the inline script.

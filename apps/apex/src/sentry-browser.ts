@@ -1,3 +1,4 @@
+import { SENTRY_DATA_COLLECTION } from "@agent-paste/worker-runtime/sentry-data-collection";
 import * as Sentry from "@sentry/browser";
 
 export const APEX_CLIENT_CONFIG_PATH = "/__client/config.json";
@@ -39,12 +40,17 @@ async function loadAndInitSentry(fetcher: ConfigFetcher): Promise<void> {
       dsn,
       environment: config.sentry?.environment || "dev",
       release: config.sentry?.release,
-      sendDefaultPii: false,
-      integrations: [Sentry.browserTracingIntegration()],
+      attachStacktrace: false,
+      traceLifecycle: "static",
+      dataCollection: SENTRY_DATA_COLLECTION,
+      integrations: [Sentry.browserTracingIntegration(), Sentry.browserSessionIntegration({ lifecycle: "route" })],
       tracesSampleRate: config.sentry?.tracesSampleRate ?? 1,
       propagateTraceparent: true,
       initialScope: { tags: { "service.name": SERVICE_NAME } },
-      beforeSendSpan: (span) => ({ ...span, data: { ...span.data, "service.name": SERVICE_NAME } }),
+      beforeSendSpan: Sentry.withStaticSpan((span) => ({
+        ...span,
+        data: { ...span.data, "service.name": SERVICE_NAME },
+      })),
       tracePropagationTargets: [
         /^\/(?!\/)/,
         /^https:\/\/(?:api|upload)\.(?:preview\.)?agent-paste\.sh\//,

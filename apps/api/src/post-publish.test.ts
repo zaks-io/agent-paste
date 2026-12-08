@@ -24,7 +24,6 @@ describe("enqueuePostPublishJobs", () => {
         dsn: "https://public@example.ingest.sentry.io/1",
         tracesSampleRate: 1,
         defaultIntegrations: [],
-        skipOpenTelemetrySetup: true,
         transport: () => ({ send: async () => ({ statusCode: 200 }), flush: async () => true }),
       }),
       {

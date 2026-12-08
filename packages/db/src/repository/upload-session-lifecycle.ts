@@ -64,7 +64,7 @@ export async function createUploadSessionInEntities(
       repositoryError("artifact_not_found");
     }
     baseArtifact = await entities.artifacts.findById(artifactId, input.actor.workspace_id);
-    if (!baseArtifact || baseArtifact.status !== "active") {
+    if (baseArtifact?.status !== "active") {
       repositoryError("artifact_not_found");
     }
     const existingDraft = await entities.revisions.findDraftForArtifact(baseArtifact.id);

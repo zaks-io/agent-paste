@@ -38,10 +38,10 @@ describe("Zod request array mitigation verification", () => {
   });
 
   it.each([
-    ["package.json", (text) => text.replace('"zod@>=4.0.0 <5.0.0": "4.6.6"', '"zod@>=4.0.0 <5.0.0": "4.6.5"')],
+    ["package.json", (text) => text.replace('"zod@>=4.0.0 <5.0.0": "4.6.7"', '"zod@>=4.0.0 <5.0.0": "4.6.5"')],
     [
       "pnpm-workspace.yaml",
-      (text) => text.replace("patchedDependencies:\n", "patchedDependencies:\n  zod@4.6.6: patches/zod@4.6.6.patch\n"),
+      (text) => text.replace("patchedDependencies:\n", "patchedDependencies:\n  zod@4.6.7: patches/zod@4.6.7.patch\n"),
     ],
     ["pnpm-lock.yaml", (text) => `${text}\n      zod: 4.4.3\n`],
     ["node_modules/.pnpm/lock.yaml", (text) => `${text}\n      zod: 4.6.5\n`],

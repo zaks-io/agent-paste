@@ -199,7 +199,7 @@ export const artifactQueries = defineSqlQuerySourceMap("packages/db/src/queries/
       return "pinned";
     }
     const artifact = await artifactQueries.findById(db, artifactId, workspaceId);
-    if (!artifact || artifact.status !== "active" || !artifact.revision_id) {
+    if (artifact?.status !== "active" || !artifact.revision_id) {
       return "not_found";
     }
     if (artifact.pinned_at) {

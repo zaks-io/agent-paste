@@ -87,7 +87,7 @@ async function llamaGuardWarnings(
       messages: [{ role: "user", content: combined }],
     });
     const verdict = parseLlamaGuardWorkersAiResult(result);
-    if (!verdict || verdict.label !== "unsafe") {
+    if (verdict?.label !== "unsafe") {
       return [];
     }
     const categoryDetail = verdict.categories.length > 0 ? ` (${verdict.categories.join(", ")})` : "";

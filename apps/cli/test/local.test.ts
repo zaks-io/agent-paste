@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Mebibytes } from "@agent-paste/contracts";
-import { FsSafeError } from "@openclaw/fs-safe";
+import { FsSafeError } from "@openclaw/fs-safe/errors";
 import { describe, expect, it, vi } from "vitest";
 import {
   contentTypeForLocalPath,
@@ -217,15 +217,17 @@ describe("local publish helpers", () => {
     await fs.writeFile(path.join(outside, "data.txt"), "secret");
     const resolvedFilePath = await fs.realpath(filePath);
 
-    const stat = fs.stat.bind(fs);
+    const stat = fs.stat;
     let swapped = false;
-    const statSpy = vi.spyOn(fs, "stat").mockImplementation(async (candidate) => {
+    const statSpy = vi.spyOn(fs, "stat").mockImplementation(async (...args) => {
+      const [candidate] = args;
       if (!swapped && candidate === resolvedFilePath) {
         swapped = true;
         await fs.rename(directory, path.join(root, "approved-assets"));
         await fs.symlink(outside, directory);
       }
-      return stat(candidate);
+      // fs-safe also requests bigint stats to verify file identity.
+      return Reflect.apply(stat, fs, args) as ReturnType<typeof stat>;
     });
     let files: Awaited<ReturnType<typeof walkLocalPath>>;
     try {
@@ -285,18 +287,16 @@ describe("local publish helpers", () => {
     });
   });
 
-  it.each([
-    "data.json",
-    "report.pdf",
-    "clip.mov",
-    "Makefile",
-  ])("uses any lone file as the entrypoint: %s", async (name) => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-"));
-    await fs.writeFile(path.join(root, name), "bytes");
+  it.each(["data.json", "report.pdf", "clip.mov", "Makefile"])(
+    "uses any lone file as the entrypoint: %s",
+    async (name) => {
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-"));
+      await fs.writeFile(path.join(root, name), "bytes");
 
-    const files = await walkLocalPath(root);
-    expect(inferPublishOptions(root, files)).toMatchObject({ entrypoint: name });
-  });
+      const files = await walkLocalPath(root);
+      expect(inferPublishOptions(root, files)).toMatchObject({ entrypoint: name });
+    },
+  );
 
   it("rejects folders without an inferred entrypoint", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "agent-paste-"));

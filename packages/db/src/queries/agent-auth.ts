@@ -173,8 +173,7 @@ export const agentAuthQueries = defineSqlQuerySourceMap("packages/db/src/queries
       .for("update");
     const row = rows[0];
     if (
-      !row ||
-      row.registrationType !== "identity_assertion" ||
+      row?.registrationType !== "identity_assertion" ||
       row.status !== "pending_step_up" ||
       !row.claimExpiresAt ||
       row.claimExpiresAt.getTime() <= Date.parse(input.now) ||
@@ -266,8 +265,7 @@ export const agentAuthQueries = defineSqlQuerySourceMap("packages/db/src/queries
       .for("update");
     const row = rows[0];
     if (
-      !row ||
-      row.registrationType !== "anonymous" ||
+      row?.registrationType !== "anonymous" ||
       !["anonymous_claim_pending", "anonymous_claiming", "verified"].includes(row.status) ||
       !row.claimExpiresAt ||
       !row.claimAttemptExpiresAt ||

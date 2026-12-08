@@ -261,21 +261,16 @@ describe("markdown content negotiation", () => {
     return handleRequest(new Request(`${APEX}${path}`, { headers: { accept } }), env(extra));
   }
 
-  it.each([
-    "/",
-    "/about",
-    "/how-it-works",
-    "/docs",
-    "/terms",
-    "/privacy",
-    "/docs/cli",
-  ])("returns the Markdown twin of %s for Accept: text/markdown", async (path) => {
-    const response = await fetchAs(path, "text/markdown");
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe(MARKDOWN);
-    expect(response.headers.get("vary")).toBe("accept");
-    expect(await response.text()).toMatch(/^# \S/);
-  });
+  it.each(["/", "/about", "/how-it-works", "/docs", "/terms", "/privacy", "/docs/cli"])(
+    "returns the Markdown twin of %s for Accept: text/markdown",
+    async (path) => {
+      const response = await fetchAs(path, "text/markdown");
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe(MARKDOWN);
+      expect(response.headers.get("vary")).toBe("accept");
+      expect(await response.text()).toMatch(/^# \S/);
+    },
+  );
 
   it("serves the same body at the page URL and at its Markdown twin", async () => {
     const negotiated = await (await fetchAs("/about", "text/markdown")).text();
@@ -508,17 +503,17 @@ describe("product redirects", () => {
 });
 
 describe("marketing domain aliases", () => {
-  it.each([
-    "agent-paste.com",
-    "www.agent-paste.com",
-  ])("redirects %s to the exact canonical path and query", async (hostname) => {
-    const response = await handleRequest(new Request(`http://${hostname}/docs/sharing?source=alias`), env());
+  it.each(["agent-paste.com", "www.agent-paste.com"])(
+    "redirects %s to the exact canonical path and query",
+    async (hostname) => {
+      const response = await handleRequest(new Request(`http://${hostname}/docs/sharing?source=alias`), env());
 
-    expect(response.status).toBe(308);
-    expect(response.headers.get("location")).toBe("https://agent-paste.sh/docs/sharing?source=alias");
-    expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
-    expect(response.headers.get("set-cookie")).toBeNull();
-  });
+      expect(response.status).toBe(308);
+      expect(response.headers.get("location")).toBe("https://agent-paste.sh/docs/sharing?source=alias");
+      expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+      expect(response.headers.get("set-cookie")).toBeNull();
+    },
+  );
 });
 
 describe("method gate and health", () => {

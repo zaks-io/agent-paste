@@ -1,8 +1,11 @@
+import { SENTRY_DATA_COLLECTION } from "@agent-paste/worker-runtime/sentry-data-collection";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sentry = vi.hoisted(() => ({
   browserTracingIntegration: vi.fn(() => "browser-tracing"),
   init: vi.fn(),
+  browserSessionIntegration: vi.fn(() => "route-session"),
+  withStaticSpan: (hook: unknown) => hook,
 }));
 
 vi.mock("@sentry/browser", () => sentry);
@@ -54,8 +57,10 @@ describe("apex browser Sentry", () => {
       dsn: "https://public@example.ingest.us.sentry.io/1",
       environment: "production",
       release: "agent-paste@commit",
-      sendDefaultPii: false,
-      integrations: ["browser-tracing"],
+      attachStacktrace: false,
+      traceLifecycle: "static",
+      dataCollection: SENTRY_DATA_COLLECTION,
+      integrations: ["browser-tracing", "route-session"],
       tracesSampleRate: 0.25,
       propagateTraceparent: true,
       initialScope: { tags: { "service.name": "agent-paste-apex-browser" } },

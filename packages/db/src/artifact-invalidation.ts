@@ -11,8 +11,6 @@ import { envScopedArtifactPrefix } from "./validation.js";
 export type {
   ArtifactBytePurgeHooks,
   ArtifactInvalidationEnv,
-  BytePurgeQueueBinding,
-  DenylistBinding,
 } from "./byte-purge-shared.js";
 
 export type ArtifactBytePurgeInput = {

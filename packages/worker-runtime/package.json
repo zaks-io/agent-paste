@@ -13,6 +13,10 @@
       "types": "./src/logging.ts",
       "import": "./dist/logging.js"
     },
+    "./sentry-data-collection": {
+      "types": "./src/sentry-data-collection.ts",
+      "import": "./dist/sentry-data-collection.js"
+    },
     "./sentry-sql": {
       "types": "./src/sentry-sql.ts",
       "import": "./dist/sentry-sql.js"
@@ -32,8 +36,8 @@
     "@agent-paste/contracts": "workspace:*",
     "@agent-paste/db": "workspace:*",
     "@agent-paste/tokens": "workspace:*",
-    "@sentry/cloudflare": "^10.57.0",
-    "hono": "^4.13.13"
+    "@sentry/cloudflare": "^11.21.0",
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "typescript": "catalog:",

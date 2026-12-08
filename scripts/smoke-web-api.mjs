@@ -117,12 +117,16 @@ try {
   });
   assert(artifact.id === artifacts.items[0].id, "artifact detail returns the requested artifact");
   assert(artifact.entrypoint === "index.html", "artifact detail includes entrypoint");
-  assert(artifact.file_count === 1, "artifact detail includes file count");
+  assert(artifact.file_count === 2, "artifact detail counts the HTML entrypoint and nested script");
 
   const audit = await fetchJson("/v1/web/audit", { headers: primaryAuth });
   assert(
-    audit.items.some((event) => event.action === "api_key.created"),
-    "audit endpoint includes default key creation",
+    audit.items.some((event) => event.action === "artifact.published" && event.target === `artifact:${artifact.id}`),
+    "audit endpoint includes the API key's publish event",
+  );
+  assert(
+    !audit.items.some((event) => event.action === "api_key.created"),
+    "audit endpoint excludes system-created default keys",
   );
 
   const settings = await fetchJson("/v1/web/settings", { headers: primaryAuth });

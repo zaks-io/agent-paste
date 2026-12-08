@@ -1,7 +1,6 @@
 import type { Context } from "hono";
 import { boundResponderOptions } from "./bound-responders.js";
 import { assertRegistrarGuardErrorsDeclared } from "./contract-errors.js";
-import { jsonResponse } from "./errors.js";
 import { createRouteHandler } from "./registrar-pipeline.js";
 import type { Registrar, RegistrarDeps } from "./registrar-types.js";
 
@@ -14,10 +13,8 @@ export type {
   GuardState,
   Handler,
   HeaderGuardState,
-  MountableHono,
   Registrar,
   RegistrarDeps,
-  ReplayHook,
 } from "./registrar-types.js";
 
 export function createRegistrar<Db = void>(deps: RegistrarDeps<Db>): Registrar<Db> {
@@ -70,5 +67,3 @@ function honoPath(path: string): string {
     )
     .join("/");
 }
-
-export { jsonResponse };

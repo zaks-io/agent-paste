@@ -9,7 +9,6 @@ import { sentryBuildOptions } from "./src/sentry-build-options";
 const sentryOptions = sentryBuildOptions(process.env);
 
 export default defineConfig({
-  build: { minify: "esbuild" },
   // Bind dev to all interfaces so both http://localhost:5173 and
   // http://127.0.0.1:5173 resolve. Vite's default "localhost" binds IPv6-only
   // (::1) on some machines, which silently breaks whichever host you didn't use.
@@ -25,7 +24,6 @@ export default defineConfig({
   optimizeDeps: { include: ["lucide-react"] },
   environments: {
     ssr: {
-      build: { minify: "esbuild" },
       optimizeDeps: { include: ["lucide-react"] },
     },
   },

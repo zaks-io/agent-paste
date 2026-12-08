@@ -138,17 +138,17 @@ describe("download", () => {
     await expect(fs.lstat(target)).rejects.toThrow();
   });
 
-  it.each([
-    { status: "failed" as const },
-    { status: "disabled" as const },
-  ])("fails without downloading when the bundle is $status", async (bundle) => {
-    const { client, downloadSignedUrl } = fakeClient([view(bundle)]);
+  it.each([{ status: "failed" as const }, { status: "disabled" as const }])(
+    "fails without downloading when the bundle is $status",
+    async (bundle) => {
+      const { client, downloadSignedUrl } = fakeClient([view(bundle)]);
 
-    await expect(
-      download(parseArgs(["download", artifactId, "--output", path.join(tmp, "x.zip")]), client, fakeClock()),
-    ).rejects.toThrow(revisionId);
-    expect(downloadSignedUrl).not.toHaveBeenCalled();
-  });
+      await expect(
+        download(parseArgs(["download", artifactId, "--output", path.join(tmp, "x.zip")]), client, fakeClock()),
+      ).rejects.toThrow(revisionId);
+      expect(downloadSignedUrl).not.toHaveBeenCalled();
+    },
+  );
 
   it("refuses to overwrite an existing file", async () => {
     const target = path.join(tmp, "existing.zip");

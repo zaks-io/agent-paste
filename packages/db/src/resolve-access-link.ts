@@ -85,7 +85,7 @@ function isAccessLinkResolvable(link: AccessLink, blobScopes: number, now: strin
 }
 
 function isArtifactResolvable(artifact: Artifact | null, nowMs: number): artifact is Artifact {
-  if (!artifact || artifact.status !== "active" || artifact.deleted_at) {
+  if (artifact?.status !== "active" || artifact.deleted_at) {
     return false;
   }
   return !isArtifactExpired(artifact, nowMs);

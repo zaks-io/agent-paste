@@ -7,10 +7,12 @@ import {
   normalize,
 } from "../src/components/chrome/command-palette/utils";
 
+const EmptyIcon = () => null;
+
 function item(overrides: Partial<CommandItem> & Pick<CommandItem, "id" | "label">): CommandItem {
   return {
     keywords: [],
-    Icon: () => null,
+    Icon: EmptyIcon,
     group: "navigation",
     onSelect: () => {},
     ...overrides,

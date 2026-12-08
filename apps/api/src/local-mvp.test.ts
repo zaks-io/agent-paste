@@ -321,278 +321,285 @@ class MemoryDb {
 }
 
 describe("local MVP vertical slice", () => {
-  it.each([
-    "url",
-    "bare",
-  ] as const)("publishes and revises a single HTML artifact by %s reference", async (referenceKind) => {
-    const db = new MemoryDb();
-    const auth = {
-      verifyApiKey: async (apiKey: string) =>
-        apiKey === "api-key"
-          ? {
-              type: "api_key" as const,
-              id: "key_00000000000000000000000000",
-              workspace_id: db.workspace.id,
-              scopes: ["publish" as const, "read" as const],
-            }
-          : null,
-    };
-    const artifacts = new MemoryR2();
-    const apiHeaders = {
-      authorization: "Bearer api-key",
-      "content-type": "application/json",
-      "idempotency-key": "publish-1",
-    };
+  it.each(["url", "bare"] as const)(
+    "publishes and revises a single HTML artifact by %s reference",
+    async (referenceKind) => {
+      const db = new MemoryDb();
+      const auth = {
+        verifyApiKey: async (apiKey: string) =>
+          apiKey === "api-key"
+            ? {
+                type: "api_key" as const,
+                id: "key_00000000000000000000000000",
+                workspace_id: db.workspace.id,
+                scopes: ["publish" as const, "read" as const],
+              }
+            : null,
+      };
+      const artifacts = new MemoryR2();
+      const apiHeaders = {
+        authorization: "Bearer api-key",
+        "content-type": "application/json",
+        "idempotency-key": "publish-1",
+      };
 
-    const sessionResponse = await uploadWorker.fetch(
-      new Request("http://upload.local/v1/upload-sessions", {
-        method: "POST",
-        headers: apiHeaders,
-        body: JSON.stringify({
-          title: "demo",
-          entrypoint: "index.html",
-          files: [{ path: "index.html", size_bytes: 12 }],
+      const sessionResponse = await uploadWorker.fetch(
+        new Request("http://upload.local/v1/upload-sessions", {
+          method: "POST",
+          headers: apiHeaders,
+          body: JSON.stringify({
+            title: "demo",
+            entrypoint: "index.html",
+            files: [{ path: "index.html", size_bytes: 12 }],
+          }),
         }),
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        UPLOAD_SIGNING_SECRET: "upload-secret",
-        ...artifactBytesEncryptionEnv,
-        CONTENT_SIGNING_SECRET: "content-secret",
-        API_BASE_URL: "http://api.local",
-        CONTENT_BASE_URL: "http://content.local",
-      },
-    );
-    expect(sessionResponse.status).toBe(200);
-    const session = (await sessionResponse.json()) as {
-      upload_session_id: string;
-      files: Array<{ status: string; put_url?: string }>;
-    };
-    const uploadTarget = session.files[0];
-    if (!uploadTarget || uploadTarget.status !== "upload_required" || !uploadTarget.put_url) {
-      throw new Error("missing upload target");
-    }
-
-    const putResponse = await uploadWorker.fetch(
-      new Request(uploadTarget.put_url, {
-        method: "PUT",
-        headers: { "content-length": "12", "content-type": "text/html; charset=utf-8" },
-        body: "hello world!",
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        UPLOAD_SIGNING_SECRET: "upload-secret",
-        ...artifactBytesEncryptionEnv,
-      },
-    );
-    expect(putResponse.status).toBe(204);
-
-    const finalizeResponse = await uploadWorker.fetch(
-      new Request(`http://upload.local/v1/upload-sessions/${session.upload_session_id}/finalize`, {
-        method: "POST",
-        headers: apiHeaders,
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        UPLOAD_SIGNING_SECRET: "upload-secret",
-        ...artifactBytesEncryptionEnv,
-        CONTENT_SIGNING_SECRET: "content-secret",
-        API_BASE_URL: "http://api.local",
-        CONTENT_BASE_URL: "http://content.local",
-      },
-    );
-    expect(finalizeResponse.status).toBe(200);
-    const finalized = (await finalizeResponse.json()) as {
-      artifact_id: string;
-      revision_id: string;
-      status: string;
-    };
-    expect(finalized.status).toBe("draft");
-
-    const publishResponse = await apiWorker.fetch(
-      new Request(`http://api.local/v1/artifacts/${finalized.artifact_id}/revisions/${finalized.revision_id}/publish`, {
-        method: "POST",
-        headers: apiHeaders,
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        AGENT_PASTE_ENV: "dev",
-        CONTENT_CAPABILITY_DOMAIN: "artifact.test",
-        CONTENT_BASE_URL: "http://content.local",
-        CONTENT_SIGNING_SECRET: "content-secret",
-        API_BASE_URL: "http://api.local",
-      },
-    );
-    expect(publishResponse.status).toBe(200);
-    const published = (await publishResponse.json()) as { url: string };
-    expect(published.url).toBe("https://00112233445566778899aabbccddeeff.artifact.test");
-    const updateReference = referenceKind === "url" ? published.url : "00112233445566778899aabbccddeeff";
-    const contentResponse = await contentWorker.fetch(new Request(published.url), {
-      ARTIFACTS: artifacts,
-      DENYLIST: new MemoryKv(),
-      ...rateLimitEnv,
-      CONTENT_CAPABILITY_DOMAIN: "artifact.test",
-      CONTENT_SIGNING_SECRET: "content-secret",
-      ...artifactBytesEncryptionEnv,
-    });
-    expect(contentResponse.status).toBe(200);
-    await expect(contentResponse.text()).resolves.toBe("hello world!");
-
-    const revisionsResponse = await apiWorker.fetch(
-      new Request(`http://api.local/v1/artifacts/${finalized.artifact_id}/revisions`, {
-        headers: { authorization: "Bearer api-key" },
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        AGENT_PASTE_ENV: "dev",
-        CONTENT_CAPABILITY_DOMAIN: "artifact.test",
-        CONTENT_BASE_URL: "http://content.local",
-      },
-    );
-    expect(revisionsResponse.status).toBe(200);
-    await expect(revisionsResponse.json()).resolves.toMatchObject({
-      artifact_id: finalized.artifact_id,
-      items: [{ revision_id: finalized.revision_id, revision_number: 1, status: "published" }],
-    });
-
-    const updateSessionResponse = await uploadWorker.fetch(
-      new Request("http://upload.local/v1/upload-sessions", {
-        method: "POST",
-        headers: { ...apiHeaders, "idempotency-key": "publish-2" },
-        body: JSON.stringify({
-          artifact_id: updateReference,
-          title: "demo v2",
-          ttl_seconds: 86_400,
-          entrypoint: "index.html",
-          files: [{ path: "index.html", size_bytes: 13 }],
-        }),
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        UPLOAD_SIGNING_SECRET: "upload-secret",
-        ...artifactBytesEncryptionEnv,
-        CONTENT_SIGNING_SECRET: "content-secret",
-        API_BASE_URL: "http://api.local",
-        CONTENT_BASE_URL: "http://content.local",
-        CONTENT_CAPABILITY_DOMAIN: "artifact.test",
-      },
-    );
-    expect(updateSessionResponse.status).toBe(200);
-    const updateSession = (await updateSessionResponse.json()) as {
-      upload_session_id: string;
-      artifact_id: string;
-      files: Array<{ status: string; put_url?: string }>;
-    };
-    expect(updateSession.artifact_id).toBe(finalized.artifact_id);
-
-    const updatePutUrl = updateSession.files[0]?.put_url;
-    if (updateSession.files[0]?.status !== "upload_required" || !updatePutUrl) {
-      throw new Error("missing update upload target");
-    }
-    await uploadWorker.fetch(
-      new Request(updatePutUrl, {
-        method: "PUT",
-        headers: { "content-length": "13", "content-type": "text/html; charset=utf-8" },
-        body: "hello world!!",
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        UPLOAD_SIGNING_SECRET: "upload-secret",
-        ...artifactBytesEncryptionEnv,
-      },
-    );
-
-    const updateFinalizeResponse = await uploadWorker.fetch(
-      new Request(`http://upload.local/v1/upload-sessions/${updateSession.upload_session_id}/finalize`, {
-        method: "POST",
-        headers: { ...apiHeaders, "idempotency-key": "publish-2" },
-      }),
-      {
-        AUTH: auth,
-        DB: db,
-        ARTIFACTS: artifacts,
-        ...rateLimitEnv,
-        UPLOAD_SIGNING_SECRET: "upload-secret",
-        ...artifactBytesEncryptionEnv,
-        CONTENT_SIGNING_SECRET: "content-secret",
-        API_BASE_URL: "http://api.local",
-        CONTENT_BASE_URL: "http://content.local",
-      },
-    );
-    expect(updateFinalizeResponse.status).toBe(200);
-    const updateFinalized = (await updateFinalizeResponse.json()) as { revision_id: string; status: string };
-    expect(updateFinalized.status).toBe("draft");
-
-    const updatePublishResponse = await apiWorker.fetch(
-      new Request(
-        `http://api.local/v1/artifacts/${encodeURIComponent(updateReference)}/revisions/${updateFinalized.revision_id}/publish`,
         {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          UPLOAD_SIGNING_SECRET: "upload-secret",
+          ...artifactBytesEncryptionEnv,
+          CONTENT_SIGNING_SECRET: "content-secret",
+          API_BASE_URL: "http://api.local",
+          CONTENT_BASE_URL: "http://content.local",
+        },
+      );
+      expect(sessionResponse.status).toBe(200);
+      const session = (await sessionResponse.json()) as {
+        upload_session_id: string;
+        files: Array<{ status: string; put_url?: string }>;
+      };
+      const uploadTarget = session.files[0];
+      if (uploadTarget?.status !== "upload_required" || !uploadTarget.put_url) {
+        throw new Error("missing upload target");
+      }
+
+      const putResponse = await uploadWorker.fetch(
+        new Request(uploadTarget.put_url, {
+          method: "PUT",
+          headers: { "content-length": "12", "content-type": "text/html; charset=utf-8" },
+          body: "hello world!",
+        }),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          UPLOAD_SIGNING_SECRET: "upload-secret",
+          ...artifactBytesEncryptionEnv,
+        },
+      );
+      expect(putResponse.status).toBe(204);
+
+      const finalizeResponse = await uploadWorker.fetch(
+        new Request(`http://upload.local/v1/upload-sessions/${session.upload_session_id}/finalize`, {
+          method: "POST",
+          headers: apiHeaders,
+        }),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          UPLOAD_SIGNING_SECRET: "upload-secret",
+          ...artifactBytesEncryptionEnv,
+          CONTENT_SIGNING_SECRET: "content-secret",
+          API_BASE_URL: "http://api.local",
+          CONTENT_BASE_URL: "http://content.local",
+        },
+      );
+      expect(finalizeResponse.status).toBe(200);
+      const finalized = (await finalizeResponse.json()) as {
+        artifact_id: string;
+        revision_id: string;
+        status: string;
+      };
+      expect(finalized.status).toBe("draft");
+
+      const publishResponse = await apiWorker.fetch(
+        new Request(
+          `http://api.local/v1/artifacts/${finalized.artifact_id}/revisions/${finalized.revision_id}/publish`,
+          {
+            method: "POST",
+            headers: apiHeaders,
+          },
+        ),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          AGENT_PASTE_ENV: "dev",
+          CONTENT_CAPABILITY_DOMAIN: "artifact.test",
+          CONTENT_BASE_URL: "http://content.local",
+          CONTENT_SIGNING_SECRET: "content-secret",
+          API_BASE_URL: "http://api.local",
+        },
+      );
+      expect(publishResponse.status).toBe(200);
+      const published = (await publishResponse.json()) as { url: string };
+      expect(published.url).toBe("https://00112233445566778899aabbccddeeff.artifact.test");
+      const updateReference = referenceKind === "url" ? published.url : "00112233445566778899aabbccddeeff";
+      const contentResponse = await contentWorker.fetch(new Request(published.url), {
+        ARTIFACTS: artifacts,
+        DENYLIST: new MemoryKv(),
+        ...rateLimitEnv,
+        CONTENT_CAPABILITY_DOMAIN: "artifact.test",
+        CONTENT_SIGNING_SECRET: "content-secret",
+        ...artifactBytesEncryptionEnv,
+      });
+      expect(contentResponse.status).toBe(200);
+      await expect(contentResponse.text()).resolves.toBe("hello world!");
+
+      const revisionsResponse = await apiWorker.fetch(
+        new Request(`http://api.local/v1/artifacts/${finalized.artifact_id}/revisions`, {
+          headers: { authorization: "Bearer api-key" },
+        }),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          AGENT_PASTE_ENV: "dev",
+          CONTENT_CAPABILITY_DOMAIN: "artifact.test",
+          CONTENT_BASE_URL: "http://content.local",
+        },
+      );
+      expect(revisionsResponse.status).toBe(200);
+      await expect(revisionsResponse.json()).resolves.toMatchObject({
+        artifact_id: finalized.artifact_id,
+        items: [{ revision_id: finalized.revision_id, revision_number: 1, status: "published" }],
+      });
+
+      const updateSessionResponse = await uploadWorker.fetch(
+        new Request("http://upload.local/v1/upload-sessions", {
           method: "POST",
           headers: { ...apiHeaders, "idempotency-key": "publish-2" },
+          body: JSON.stringify({
+            artifact_id: updateReference,
+            title: "demo v2",
+            ttl_seconds: 86_400,
+            entrypoint: "index.html",
+            files: [{ path: "index.html", size_bytes: 13 }],
+          }),
+        }),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          UPLOAD_SIGNING_SECRET: "upload-secret",
+          ...artifactBytesEncryptionEnv,
+          CONTENT_SIGNING_SECRET: "content-secret",
+          API_BASE_URL: "http://api.local",
+          CONTENT_BASE_URL: "http://content.local",
+          CONTENT_CAPABILITY_DOMAIN: "artifact.test",
         },
-      ),
-      {
-        AUTH: auth,
-        DB: db,
+      );
+      expect(updateSessionResponse.status).toBe(200);
+      const updateSession = (await updateSessionResponse.json()) as {
+        upload_session_id: string;
+        artifact_id: string;
+        files: Array<{ status: string; put_url?: string }>;
+      };
+      expect(updateSession.artifact_id).toBe(finalized.artifact_id);
+
+      const updatePutUrl = updateSession.files[0]?.put_url;
+      if (updateSession.files[0]?.status !== "upload_required" || !updatePutUrl) {
+        throw new Error("missing update upload target");
+      }
+      await uploadWorker.fetch(
+        new Request(updatePutUrl, {
+          method: "PUT",
+          headers: { "content-length": "13", "content-type": "text/html; charset=utf-8" },
+          body: "hello world!!",
+        }),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          UPLOAD_SIGNING_SECRET: "upload-secret",
+          ...artifactBytesEncryptionEnv,
+        },
+      );
+
+      const updateFinalizeResponse = await uploadWorker.fetch(
+        new Request(`http://upload.local/v1/upload-sessions/${updateSession.upload_session_id}/finalize`, {
+          method: "POST",
+          headers: { ...apiHeaders, "idempotency-key": "publish-2" },
+        }),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          UPLOAD_SIGNING_SECRET: "upload-secret",
+          ...artifactBytesEncryptionEnv,
+          CONTENT_SIGNING_SECRET: "content-secret",
+          API_BASE_URL: "http://api.local",
+          CONTENT_BASE_URL: "http://content.local",
+        },
+      );
+      expect(updateFinalizeResponse.status).toBe(200);
+      const updateFinalized = (await updateFinalizeResponse.json()) as { revision_id: string; status: string };
+      expect(updateFinalized.status).toBe("draft");
+
+      const updatePublishResponse = await apiWorker.fetch(
+        new Request(
+          `http://api.local/v1/artifacts/${encodeURIComponent(updateReference)}/revisions/${updateFinalized.revision_id}/publish`,
+          {
+            method: "POST",
+            headers: { ...apiHeaders, "idempotency-key": "publish-2" },
+          },
+        ),
+        {
+          AUTH: auth,
+          DB: db,
+          ARTIFACTS: artifacts,
+          ...rateLimitEnv,
+          AGENT_PASTE_ENV: "dev",
+          CONTENT_CAPABILITY_DOMAIN: "artifact.test",
+          CONTENT_BASE_URL: "http://content.local",
+          CONTENT_SIGNING_SECRET: "content-secret",
+          API_BASE_URL: "http://api.local",
+        },
+      );
+      expect(updatePublishResponse.status).toBe(200);
+      await expect(updatePublishResponse.json()).resolves.toMatchObject({
+        artifact_id: finalized.artifact_id,
+        url: published.url,
+      });
+
+      const updatedContentResponse = await contentWorker.fetch(new Request(published.url), {
         ARTIFACTS: artifacts,
+        DENYLIST: new MemoryKv(),
         ...rateLimitEnv,
-        AGENT_PASTE_ENV: "dev",
         CONTENT_CAPABILITY_DOMAIN: "artifact.test",
-        CONTENT_BASE_URL: "http://content.local",
         CONTENT_SIGNING_SECRET: "content-secret",
-        API_BASE_URL: "http://api.local",
-      },
-    );
-    expect(updatePublishResponse.status).toBe(200);
-    await expect(updatePublishResponse.json()).resolves.toMatchObject({
-      artifact_id: finalized.artifact_id,
-      url: published.url,
-    });
+        ...artifactBytesEncryptionEnv,
+      });
+      expect(updatedContentResponse.status).toBe(200);
+      await expect(updatedContentResponse.text()).resolves.toBe("hello world!!");
 
-    const updatedContentResponse = await contentWorker.fetch(new Request(published.url), {
-      ARTIFACTS: artifacts,
-      DENYLIST: new MemoryKv(),
-      ...rateLimitEnv,
-      CONTENT_CAPABILITY_DOMAIN: "artifact.test",
-      CONTENT_SIGNING_SECRET: "content-secret",
-      ...artifactBytesEncryptionEnv,
-    });
-    expect(updatedContentResponse.status).toBe(200);
-    await expect(updatedContentResponse.text()).resolves.toBe("hello world!!");
-
-    const updatedRevisionsResponse = await apiWorker.fetch(
-      new Request(`http://api.local/v1/artifacts/${finalized.artifact_id}/revisions`, {
-        headers: { authorization: "Bearer api-key" },
-      }),
-      { AUTH: auth, DB: db, ...rateLimitEnv, CONTENT_BASE_URL: "http://content.local" },
-    );
-    expect(updatedRevisionsResponse.status).toBe(200);
-    await expect(updatedRevisionsResponse.json()).resolves.toMatchObject({
-      items: expect.arrayContaining([
-        expect.objectContaining({ revision_number: 1, status: "published" }),
-        expect.objectContaining({ revision_id: updateFinalized.revision_id, revision_number: 2, status: "published" }),
-      ]),
-    });
-  });
+      const updatedRevisionsResponse = await apiWorker.fetch(
+        new Request(`http://api.local/v1/artifacts/${finalized.artifact_id}/revisions`, {
+          headers: { authorization: "Bearer api-key" },
+        }),
+        { AUTH: auth, DB: db, ...rateLimitEnv, CONTENT_BASE_URL: "http://content.local" },
+      );
+      expect(updatedRevisionsResponse.status).toBe(200);
+      await expect(updatedRevisionsResponse.json()).resolves.toMatchObject({
+        items: expect.arrayContaining([
+          expect.objectContaining({ revision_number: 1, status: "published" }),
+          expect.objectContaining({
+            revision_id: updateFinalized.revision_id,
+            revision_number: 2,
+            status: "published",
+          }),
+        ]),
+      });
+    },
+  );
 });

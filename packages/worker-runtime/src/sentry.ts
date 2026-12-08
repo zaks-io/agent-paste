@@ -1,5 +1,6 @@
-import { type CloudflareOptions, httpServerIntegration } from "@sentry/cloudflare";
+import { type CloudflareOptions, httpServerIntegration, withStaticSpan } from "@sentry/cloudflare";
 import { sanitizeSentryLog } from "./logging.js";
+import { SENTRY_DATA_COLLECTION } from "./sentry-data-collection.js";
 import { sanitizeSentryEvent, sanitizeSentrySpan } from "./sentry-sanitize.js";
 
 export type SentryEnv = {
@@ -36,19 +37,13 @@ export function sentryOptions(env: SentryEnv, service: WorkerService): Cloudflar
     environment: env.AGENT_PASTE_ENV ?? "dev",
     release: env.SENTRY_RELEASE,
     initialScope: { tags: { "service.name": serviceName } },
-    sendDefaultPii: false,
-    // The pinned HttpServer integration does not consult dataCollection.httpBodies.
+    attachStacktrace: false,
+    // Keep transaction-level redaction and service tags on the static trace format.
+    traceLifecycle: "static",
     integrations: [httpServerIntegration({ maxRequestBodySize: "none" })],
-    dataCollection: {
-      userInfo: false,
-      httpBodies: [],
-      genAI: { inputs: false, outputs: false },
-    },
+    dataCollection: SENTRY_DATA_COLLECTION,
     enabled,
-    enableLogs: enabled,
-    // SDK binding proxies propagate context independently of global fetch. Named
-    // MCP receivers and Web's raw bindings use explicit request instrumentation.
-    enableRpcTracePropagation: true,
+    // Binding fetches propagate in headers. Named MCP RPC uses traceServiceRequest.
     propagateTraceparent: true,
     tracePropagationTargets: [
       /^https:\/\/(?:api|upload|app|mcp)\.(?:preview\.)?agent-paste\.sh\//,
@@ -66,10 +61,10 @@ export function sentryOptions(env: SentryEnv, service: WorkerService): Cloudflar
           : {}),
       };
     },
-    beforeSendSpan: (span) => {
+    beforeSendSpan: withStaticSpan((span) => {
       const safe = sanitizeSentrySpan(span);
       return { ...safe, data: { ...safe.data, "service.name": serviceName } };
-    },
+    }),
     beforeSendLog: (log) => {
       const safe = sanitizeSentryLog(log);
       return safe ? { ...safe, attributes: { ...safe.attributes, "service.name": serviceName } } : null;

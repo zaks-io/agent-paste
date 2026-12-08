@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { loadEnvFiles } from "./lib/load-env-files.mjs";
 import { localCloudflareRequest } from "./lib/local-cloudflare-request.mjs";
 import { deleteSmokeArtifact, listR2Keys, provisionSmokeWorkspace, runSmokePurgeRecovery } from "./smoke-harness.mjs";
-import { mcpCallTool, mcpInitializeSession, mcpToolsList } from "./smoke-mcp-harness.mjs";
+import { MCP_TOOL_NAMES, mcpCallTool, mcpInitializeSession, mcpToolsList } from "./smoke-mcp-harness.mjs";
 
 const directory = resolve(".wrangler/local-cloudflare");
 const api = "http://127.0.0.1:8787";
@@ -106,7 +106,8 @@ const mcp = "http://127.0.0.1:8792";
 const rpcId = Date.now();
 assert.equal((await localCloudflareRequest(mcp, { method: "POST" })).status, 401);
 await mcpInitializeSession(mcp, auth.mcpToken);
-assert.equal((await mcpToolsList(mcp, auth.mcpToken)).length, 10);
+const tools = await mcpToolsList(mcp, auth.mcpToken);
+assert.deepEqual(tools.map(({ name }) => name).sort(), [...MCP_TOOL_NAMES].sort());
 const published = await mcpCallTool(
   mcp,
   auth.mcpToken,

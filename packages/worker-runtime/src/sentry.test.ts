@@ -1,7 +1,16 @@
+import type { CloudflareOptions, spanToStaticSpanJSON } from "@sentry/cloudflare";
 import { describe, expect, it } from "vitest";
 import { type SentryEnv, sentryOptions as workerSentryOptions } from "./sentry.js";
 
 const sentryOptions = (env: SentryEnv) => workerSentryOptions(env, "api");
+
+type StaticSpan = ReturnType<typeof spanToStaticSpanJSON>;
+
+function sendStaticSpan(options: CloudflareOptions, span: StaticSpan): StaticSpan {
+  const hook = options.beforeSendSpan as unknown as ((span: StaticSpan) => StaticSpan) | undefined;
+  if (options.traceLifecycle !== "static" || !hook) throw new Error("Expected a static span hook");
+  return hook(span);
+}
 
 // This legacy capability id shares the trace-id shape but is unrelated, so
 // redacting it must not depend on losing the trace.
@@ -16,14 +25,17 @@ describe("sentryOptions", () => {
     expect(sentryOptions({})).toMatchObject({
       dsn: "",
       environment: "dev",
-      sendDefaultPii: false,
       dataCollection: {
         userInfo: false,
+        cookies: false,
+        urlQueryParams: false,
+        databaseQueryData: false,
+        queues: false,
+        graphQL: { document: false, variables: false },
         httpBodies: [],
         genAI: { inputs: false, outputs: false },
       },
       enabled: false,
-      enableLogs: false,
     });
   });
 
@@ -36,14 +48,17 @@ describe("sentryOptions", () => {
     ).toMatchObject({
       dsn: "https://examplePublicKey@example.ingest.sentry.io/1",
       environment: "preview",
-      sendDefaultPii: false,
       dataCollection: {
         userInfo: false,
+        cookies: false,
+        urlQueryParams: false,
+        databaseQueryData: false,
+        queues: false,
+        graphQL: { document: false, variables: false },
         httpBodies: [],
         genAI: { inputs: false, outputs: false },
       },
       enabled: true,
-      enableLogs: true,
     });
   });
 
@@ -51,9 +66,7 @@ describe("sentryOptions", () => {
     expect(sentryOptions({ SENTRY_DSN: "", AGENT_PASTE_ENV: "production" })).toMatchObject({
       dsn: "",
       environment: "production",
-      sendDefaultPii: false,
       enabled: false,
-      enableLogs: false,
     });
   });
 
@@ -61,9 +74,7 @@ describe("sentryOptions", () => {
     expect(sentryOptions({ SENTRY_DSN: "  https://examplePublicKey@example.ingest.sentry.io/1  " })).toMatchObject({
       dsn: "https://examplePublicKey@example.ingest.sentry.io/1",
       environment: "dev",
-      sendDefaultPii: false,
       enabled: true,
-      enableLogs: true,
     });
   });
 
@@ -247,7 +258,7 @@ describe("sentryOptions", () => {
       SENTRY_DSN: "https://examplePublicKey@example.ingest.sentry.io/1",
       SENTRY_TRACES_SAMPLE_RATE: "1",
     });
-    const span = options.beforeSendSpan?.({
+    const span = sendStaticSpan(options, {
       data: {
         "server.address": `${CAPABILITY_ID}-uc.content.test`,
         "url.full": `https://${CAPABILITY_ID}-uc.content.test/private/customer.html`,
@@ -294,7 +305,7 @@ describe("sentryOptions", () => {
       },
       {},
     );
-    const span = options.beforeSendSpan?.({
+    const span = sendStaticSpan(options, {
       data: { "url.path": "/healthz" },
       description: "GET /healthz",
       op: "http.server",
@@ -317,7 +328,7 @@ describe("sentryOptions", () => {
       SENTRY_DSN: "https://examplePublicKey@example.ingest.sentry.io/1",
       SENTRY_TRACES_SAMPLE_RATE: "1",
     });
-    const span = options.beforeSendSpan?.({
+    const span = sendStaticSpan(options, {
       data: {},
       description: "GET /healthz",
       op: "http.server",
@@ -345,7 +356,7 @@ describe("sentryOptions", () => {
       },
       {},
     );
-    const span = options.beforeSendSpan?.({
+    const span = sendStaticSpan(options, {
       data: {
         diagnostic: "keep me",
         trace_reference: "00112233445566778899aabbccddeeff",
@@ -391,7 +402,7 @@ describe("sentryOptions", () => {
       release: "release-sha",
       initialScope: { tags: { "service.name": "agent-paste-content" } },
     });
-    const span = options.beforeSendSpan?.({
+    const span = sendStaticSpan(options, {
       data: { url: `https://${CAPABILITY_ID}.agent-paste.link/private.html` },
       description: "GET /private.html",
       op: "http.server",
@@ -408,8 +419,8 @@ describe("sentryOptions", () => {
     expect(sentryOptions({ SENTRY_DSN: "https://examplePublicKey@example.ingest.sentry.io/1" })).toMatchObject({
       enabled: true,
       tracesSampleRate: 1,
-      // Service bindings bypass global fetch instrumentation; this carries the trace across them.
-      enableRpcTracePropagation: true,
+      traceLifecycle: "static",
+      propagateTraceparent: true,
     });
     expect(sentryOptions({})).not.toHaveProperty("tracesSampleRate");
   });

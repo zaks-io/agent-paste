@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
-const depcruiseBin = join(repoRoot, "node_modules", "dependency-cruiser", "bin", "dependency-cruise.mjs");
+const depcruiseBin = join(repoRoot, "node_modules", "dependency-cruiser", "bin", "dependency-cruiser.mjs");
 const config = join(repoRoot, ".dependency-cruiser.cjs");
 // Drop a leading `--`: pnpm forwards the literal separator into argv, and
 // dependency-cruiser would otherwise treat it as a filename to cruise. This lets

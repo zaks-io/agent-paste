@@ -31,8 +31,7 @@ function checkAnonymousClaimAttempt(
     bytesEqual(candidate.claim_attempt_token_hash, input.claimAttemptTokenHash),
   );
   if (
-    !registration ||
-    registration.registration_type !== "anonymous" ||
+    registration?.registration_type !== "anonymous" ||
     !["anonymous_claim_pending", "anonymous_claiming", "verified"].includes(registration.status) ||
     !registration.claim_expires_at ||
     !registration.claim_attempt_expires_at ||
@@ -63,8 +62,7 @@ function checkVerifiedClaimAttempt(
 ): Awaited<ReturnType<Entities["agentAuth"]["checkVerifiedClaimAttempt"]>> {
   const registration = state.agentAuthRegistrations.get(input.registrationId);
   if (
-    !registration ||
-    registration.registration_type !== "identity_assertion" ||
+    registration?.registration_type !== "identity_assertion" ||
     registration.status !== "pending_step_up" ||
     !registration.claim_expires_at ||
     Date.parse(registration.claim_expires_at) <= Date.parse(input.now) ||
@@ -129,7 +127,7 @@ export function localAgentAuth(state: LocalState): Entities["agentAuth"] {
     },
     async markRegistrationVerified(id, input) {
       const registration = state.agentAuthRegistrations.get(id);
-      if (!registration || registration.status !== "pending_step_up") {
+      if (registration?.status !== "pending_step_up") {
         return null;
       }
       registration.delegation_id = input.delegationId;
@@ -160,7 +158,7 @@ export function localAgentAuth(state: LocalState): Entities["agentAuth"] {
     },
     async markAnonymousRegistrationVerified(id, input) {
       const registration = state.agentAuthRegistrations.get(id);
-      if (!registration || registration.status !== "anonymous_claiming") {
+      if (registration?.status !== "anonymous_claiming") {
         return null;
       }
       registration.workspace_id = input.workspaceId;
