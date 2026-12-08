@@ -218,6 +218,9 @@ deploy production from a laptop.
 - `nodeLinker=isolated`, `engine-strict=true`, `minimumReleaseAge=10080`,
   `blockExoticSubdeps=true`, and `trustPolicy=no-downgrade` are
   enforced by CI.
+- The root `engines` floor is Node 24.15 because jsdom 31 requires it. Babel 8,
+  through Stryker 10, requires 24.11. Engine-strict installs fail on older 24.x
+  releases.
 - The seven-day release delay applies to every dependency. If an urgent
   advisory fix needs an exception, scope it to the exact release and remove
   it when the release is seven days old. See [security follow-ups](./ops/security-todo.md)

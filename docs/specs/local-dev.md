@@ -4,7 +4,7 @@ This spec defines the local setup for the CLI-first product. Two local paths are
 
 ## Prerequisites
 
-- Node.js 24 LTS.
+- Node.js 24 LTS, 24.15 or later.
 - `pnpm`.
 - Docker for local Postgres when working on the persistent path.
 - The lockfile-pinned `wrangler`, installed with the workspace dependencies.

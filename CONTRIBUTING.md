@@ -19,7 +19,7 @@ For vulnerabilities, do not open a public issue. Follow [`SECURITY.md`](./SECURI
 
 Prerequisites:
 
-- Node from [`.nvmrc`](./.nvmrc) (24.x).
+- Node from [`.nvmrc`](./.nvmrc) (24.x, 24.15 or later).
 - Corepack-managed `pnpm` pinned in [`package.json`](./package.json).
 
 Fresh git worktree:
