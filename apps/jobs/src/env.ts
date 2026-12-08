@@ -2,6 +2,7 @@ import type { HyperdriveBinding, SqlExecutor } from "@agent-paste/db";
 
 export type R2ObjectBody = {
   body?: ReadableStream | ArrayBuffer | null;
+  etag?: string;
   size?: number;
   customMetadata?: Record<string, string>;
 };
@@ -17,8 +18,12 @@ export type R2Bucket = {
   put?(
     key: string,
     value: ArrayBuffer | Uint8Array | ReadableStream,
-    options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> },
-  ): Promise<void>;
+    options?: {
+      httpMetadata?: { contentType?: string };
+      customMetadata?: Record<string, string>;
+      onlyIf?: { etagMatches: string };
+    },
+  ): Promise<{ etag: string } | null> | Promise<void>;
 };
 
 export type QueueBinding = {

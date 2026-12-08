@@ -344,6 +344,12 @@ untrusted input and follow the validation rules from
 | Workspace shared blob (`storage_kind = 'blob'`) | `workspaces/{workspaceId}/blobs/sha256/{prefix}/{sha256}`                                     | `{prefix}` is the first two hex digits of the lowercase SHA-256 digest. Workspace-scoped deduplication.                                                                                                      |
 | Content capability manifest                     | `content-capabilities/v1/{id}.json`                                                           | `{id}` is a 23-character grouped base32 ID or a legacy 32-character lowercase hexadecimal ID. One per published Artifact. Rewritten across revise/pin/unpin and deleted through retryable lifecycle cleanup. |
 
+During content-signing overlap, the hourly `jobs` Worker re-signs valid capability
+manifest tokens once signing flips to the newest key. It preserves the token
+payload, including `exp: null` for pinned Artifacts, and uses the R2 ETag to avoid
+overwriting concurrent updates. Operators wait for a complete pass with no races
+before retiring the old key. See the [rotation runbook](../ops/runbook-rotation.md#rotate-content-signing).
+
 Env-scoped purge prefixes for jobs and invalidation:
 
 - Artifact scope: `env/{env}/workspaces/{workspaceId}/artifacts/{artifactId}/`
