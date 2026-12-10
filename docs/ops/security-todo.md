@@ -102,9 +102,9 @@ from local files, which evals never does. Every fix is in tar 8, whose
 stream. Evals now uses Daytona 0.234.3, which converts either stream type and
 accepts `^7.5.23 || ^8.0.0`. The in-range `@daytona/sdk>tar` override keeps
 the lockfile on tar 8.0.2 or later, because pnpm would otherwise keep the
-locked 7.5.24 that still satisfies Daytona's range. A regression test loads tar
-through Daytona's own loader, creates an archive with `uploadAsTar`'s options,
-converts it the way Daytona does, and reads the entries back. Remove the
+locked 7.5.24 that still satisfies Daytona's range. A regression test runs the
+installed SDK's `ObjectStorage.upload` against a loopback S3 endpoint and reads
+the uploaded archive back; it fails with Daytona 0.234.1 and tar 8. Remove the
 override once Daytona's declared range excludes tar 7.
 
 The root protobufjs pin moved from 8.6.6 to 8.8.1 for
