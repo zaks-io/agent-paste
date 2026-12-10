@@ -4,18 +4,17 @@ The [architecture spec](../specs/architecture.md#observability) owns the telemet
 contract. This runbook describes setup and verification. Destination names are
 Cloudflare account-level slugs, not Axiom dataset names.
 
-| Signal                | Cloudflare destination       | Receiver                                   |
-| --------------------- | ---------------------------- | ------------------------------------------ |
-| Logs                  | `axiom-logs`                 | Axiom `/v1/logs`, dataset `cloudflare`     |
-| Native traces         | `axiom-traces`               | Axiom `/v1/traces`, dataset `cloudflare`   |
-| Native traces         | `sentry-agent-paste-traces`  | Sentry project `agent-paste` OTLP endpoint |
-| SDK traces and errors | Not a Cloudflare destination | Sentry project selected by `SENTRY_DSN`    |
+| Signal                | Cloudflare destination       | Receiver                                 |
+| --------------------- | ---------------------------- | ---------------------------------------- |
+| Logs                  | `axiom-logs`                 | Axiom `/v1/logs`, dataset `cloudflare`   |
+| Native traces         | `axiom-traces`               | Axiom `/v1/traces`, dataset `cloudflare` |
+| SDK traces and errors | Not a Cloudflare destination | Sentry project selected by `SENTRY_DSN`  |
 
 ## Setup
 
-Configure and enable the three account-level destinations with the provider's
+Configure and enable the two account-level destinations with the provider's
 ingest headers. Keep ingest tokens out of Wrangler configs and repository files.
-Each native trace config selects both trace destinations; its logs select only
+Each native trace config selects only `axiom-traces`; its logs select only
 `axiom-logs`. Content and Upload must keep native traces and invocation logs
 disabled because their URLs contain credentials. Their SDK export is sanitized.
 
@@ -46,14 +45,14 @@ after configuring the DSN; do not manually patch production Worker settings.
 
 Read each deployed Worker's settings and inspect only observability settings,
 the presence of the `SENTRY_DSN` binding, and the sampling rate. Never print
-binding values. Confirm the six native-tracing Workers select both trace
-destinations, all eight select `axiom-logs`, and Content/Upload retain their
+binding values. Confirm the six native-tracing Workers select only
+`axiom-traces`, all eight select `axiom-logs`, and Content/Upload retain their
 disabled native settings. Verify standing preview as well as production.
 
 Inspect destination status for a recent successful export and no current error.
 An enabled destination without a successful export is configuration evidence,
 not proof of delivery. Search Sentry project `agent-paste` for recent production
-spans and SDK errors; native spans do not establish that SDK error capture works.
+SDK spans and errors; spans alone do not establish that error capture works.
 
 Use an aggregate-only Axiom query scoped to this project's Worker names:
 
@@ -97,8 +96,8 @@ Cloudflare's native tracing currently [does not propagate context to external
 services](https://developers.cloudflare.com/workers/observability/traces/known-limitations/),
 and its [custom-span API does not expose trace/span
 IDs](https://developers.cloudflare.com/workers/observability/traces/custom-spans/#limitations).
-Native and SDK traces can coexist in Sentry, but should not be represented as
-one automatically joined trace. Supported SDK propagation is described in
+Native traces go to Axiom and SDK traces to Sentry; do not represent them as one
+joined trace. Supported SDK propagation is described in
 [Sentry's distributed-tracing documentation](https://docs.sentry.io/platforms/javascript/guides/cloudflare/tracing/distributed-tracing/).
 
 ## Audit: 2026-10-04
@@ -112,7 +111,8 @@ and production. Axiom and Sentry were queried for the previous seven days.
   and application logs from Upload. No recent Content application log was found.
 - The six native-tracing Workers selected only `axiom-traces`. The account's
   `sentry-agent-paste-traces` destination was enabled but had never reported a
-  successful export. The repository change adds that destination to all six.
+  successful export. PR #671 added that destination to all six; PR #691 later
+  removed it, so native traces export only to `axiom-traces`.
 - Jobs, MCP, and Stream lacked `SENTRY_DSN` in both environments. API, Upload,
   Content, Apex, and Web had a binding. The workflows did not pass a DSN, Web
   was missing from DSN secret routing, and PR preview secrets omitted the DSN.
