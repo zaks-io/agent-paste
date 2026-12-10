@@ -37,6 +37,7 @@ catalogs:
 overrides:
   '@babel/core@<8': ^7.29.7
   '@cloudflare/vite-plugin>ws': ^8.23.0
+  '@daytona/sdk>tar': ^8.0.2
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
   '@opentelemetry/core@<3': 2.8.0
   '@opentelemetry/exporter-trace-otlp-http@<0.300.0': 0.219.0
@@ -61,7 +62,7 @@ overrides:
   miniflare>ws: ^8.23.0
   nanoid: 3.3.18
   postcss: 8.5.26
-  protobufjs: 8.6.6
+  protobufjs: 8.8.1
   puppeteer-core>ws: ^8.23.0
   semver@6: 7.8.5
   seroval: 1.6.12
@@ -400,8 +401,8 @@ importers:
   apps/evals:
     dependencies:
       '@daytona/sdk':
-        specifier: 0.234.1
-        version: 0.234.1
+        specifier: 0.234.3
+        version: 0.234.3
       '@openrouter/ai-sdk-provider':
         specifier: ^3.1.0
         version: 3.1.0(ai@7.0.186(zod@4.6.7))(zod@4.6.7)
@@ -1610,17 +1611,17 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@daytona/analytics-api-client@0.234.1':
-    resolution: {integrity: sha512-/TDpcKZMJ/+95QsTLCjrG2mFo42sxUnQ8M4C4626ew4AOksP414vVF2o2rYAnlcwRIcrMcW2vcw2TF7PIWH8GQ==}
+  '@daytona/analytics-api-client@0.234.3':
+    resolution: {integrity: sha512-gxS9sfhzmZyb9sCystEDfKA0AuzSpbdq1F4IZ9vqQ66pArMbrrK7PGikcAqYvPCVVUeCy3gu9bFwrP+KX7VoOw==}
 
-  '@daytona/api-client@0.234.1':
-    resolution: {integrity: sha512-WL5Prmz4GSrHfthRuGlVcnpVV3Ri5cycyL5GE5WUIP5MgQlZbLwBpbydohSa03CZ2KRQXH6v728nXwzEe9Alag==}
+  '@daytona/api-client@0.234.3':
+    resolution: {integrity: sha512-+D2Us3kBMCTnbzP1Ra3bbwL6nazP+abIyh8r4R5SHa4LDVTN9oZOE0G99JvvtmviHshBofwhfl85QYAO7vCl2w==}
 
-  '@daytona/sdk@0.234.1':
-    resolution: {integrity: sha512-F3xzKawh3K26dvzsUXeJ+DuUE7gWuB8SD/LSI8EJD91BP7SaJwFjxGVaHIpFsEQsjOuH9edzrF+nz8/HeZUXLg==}
+  '@daytona/sdk@0.234.3':
+    resolution: {integrity: sha512-EURC43/dIPOGgzYKiPdBQCOL0uHfn6QZNOJFi/31IrD/e1ElEX2mwNvKTXspvWxfMXsUVbNcX99I7WjZShXbMw==}
 
-  '@daytona/toolbox-api-client@0.234.1':
-    resolution: {integrity: sha512-sO+Kcc9AcGNATam1lxFC01L8bn+Rd1yFnQ6MPD+lTFPvHsEmXYvA91wmiIqMTN3hzOdwIGTLYQfXPrTuaFKsmQ==}
+  '@daytona/toolbox-api-client@0.234.3':
+    resolution: {integrity: sha512-OrP2BGpe96BgWGjdBmfHPcJE+8Mknl90Av5qLzd0gkK52frQzOIzrzadyFDt/W59kMV2+kxMRi3vxm4RocsCPw==}
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
@@ -2291,10 +2292,6 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
-
-  '@isaacs/fs-minipass@4.0.1':
-    resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
-    engines: {node: '>=18.0.0'}
 
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
@@ -4198,10 +4195,6 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
-  chownr@3.0.0:
-    resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
-    engines: {node: '>=18'}
-
   chrome-launcher@1.2.3:
     resolution: {integrity: sha512-IpQuNUYnpXXq3VBRJInM7zTZDiAp/cu+zy0X74NjyQtFcZIQBbI64i0PYQO25wNwgmgw2cPBYitVmFz53N11Rg==}
     engines: {node: '>=12.13.0'}
@@ -5369,10 +5362,6 @@ packages:
     resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
     engines: {node: '>=16 || 14 >=14.17'}
 
-  minizlib@3.1.0:
-    resolution: {integrity: sha512-KZxYo1BUkWD2TVFLr0MQoM8vUUigWD3LlD83a/75BqC+4qE0Hb1Vo5v1FgcfaNXvfXzr+5EhQ6ing/CaBijTlw==}
-    engines: {node: '>= 18'}
-
   mitt@3.0.1:
     resolution: {integrity: sha512-vKivATfr97l2/QBCYAkXYDbrIWPM2IIKEl7YPhjCvKlG3kE2gm+uBo6nEXK3M5/Ffh/FLpKExzOQ3JJoJGFKBw==}
 
@@ -5611,8 +5600,8 @@ packages:
     resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
     engines: {node: '>= 6'}
 
-  protobufjs@8.6.6:
-    resolution: {integrity: sha512-RkLIhE+Tdc2Kpq1F4Uw6OnpAXPca7B+GSDov/GqGCqNBpVyDskQ9yReZfgM+C7xw9AAix873iQZXbBWXj6NzYQ==}
+  protobufjs@8.8.1:
+    resolution: {integrity: sha512-d9e9179bjXSJdpJ3+R9fP8hzXsnKLyxTjHLG1dUzje8a27pPyXCe6PrcRtgx2rjoM3IZzHd2vAs+6J/BsO1k7Q==}
     engines: {node: '>=12.0.0'}
 
   proxy-from-env@2.1.0:
@@ -6006,9 +5995,9 @@ packages:
     resolution: {integrity: sha512-uxc/zpqFg6x7C8vOE7lh6Lbda8eEL9zmVm/PLeTPBRhh1xCgdWaQ+J1CUieGpIfm2HdtsUpRv+HshiasBMcc6A==}
     engines: {node: '>=6'}
 
-  tar@7.5.24:
-    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
-    engines: {node: '>=18'}
+  tar@8.1.1:
+    resolution: {integrity: sha512-PKbN6g5KthXDjceiEVoYuwBoa0rZmZL6McGUgGwypU/kS8YEiZdY4ySgvx1y0g/zS4JP9OR5vQMFnfKnf0FyiA==}
+    engines: {node: '>=22'}
 
   terminal-size@4.0.1:
     resolution: {integrity: sha512-avMLDQpUI9I5XFrklECw1ZEUPJhqzcwSWsyyI8blhRLT+8N1jLJWLWWYQpB2q2xthq8xDvjZPISVh53T/+CLYQ==}
@@ -6480,10 +6469,6 @@ packages:
 
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
-
-  yallist@5.0.0:
-    resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
-    engines: {node: '>=18'}
 
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
@@ -7243,27 +7228,27 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@daytona/analytics-api-client@0.234.1':
+  '@daytona/analytics-api-client@0.234.3':
     dependencies:
       axios: 1.21.1
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@daytona/api-client@0.234.1':
+  '@daytona/api-client@0.234.3':
     dependencies:
       axios: 1.21.1
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@daytona/sdk@0.234.1':
+  '@daytona/sdk@0.234.3':
     dependencies:
       '@aws-sdk/client-s3': 3.1182.0
       '@aws-sdk/lib-storage': 3.1182.0(@aws-sdk/client-s3@3.1182.0)
-      '@daytona/analytics-api-client': 0.234.1
-      '@daytona/api-client': 0.234.1
-      '@daytona/toolbox-api-client': 0.234.1
+      '@daytona/analytics-api-client': 0.234.3
+      '@daytona/api-client': 0.234.3
+      '@daytona/toolbox-api-client': 0.234.3
       '@iarna/toml': 2.2.5
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/exporter-trace-otlp-http': 0.301.2(@opentelemetry/api@1.10.0)
@@ -7281,7 +7266,7 @@ snapshots:
       pathe: 2.0.3
       shell-quote: 1.12.0
       socket.io-client: 4.8.4
-      tar: 7.5.24
+      tar: 8.1.1
       tinyglobby: 0.2.17
       tslib: 2.8.1
       ws: 8.23.0
@@ -7291,7 +7276,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@daytona/toolbox-api-client@0.234.1':
+  '@daytona/toolbox-api-client@0.234.3':
     dependencies:
       axios: 1.21.1
     transitivePeerDependencies:
@@ -7526,7 +7511,7 @@ snapshots:
     dependencies:
       lodash.camelcase: 4.3.0
       long: 5.3.2
-      protobufjs: 8.6.6
+      protobufjs: 8.8.1
       yargs: 17.7.2
 
   '@iarna/toml@2.2.5': {}
@@ -7755,10 +7740,6 @@ snapshots:
   '@inquirer/type@4.0.7(@types/node@24.19.4)':
     optionalDependencies:
       '@types/node': 24.19.4
-
-  '@isaacs/fs-minipass@4.0.1':
-    dependencies:
-      minipass: 7.1.3
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
@@ -9515,8 +9496,6 @@ snapshots:
     dependencies:
       readdirp: 5.1.1
 
-  chownr@3.0.0: {}
-
   chrome-launcher@1.2.3:
     dependencies:
       '@types/node': 24.19.4
@@ -10641,10 +10620,6 @@ snapshots:
 
   minipass@7.1.3: {}
 
-  minizlib@3.1.0:
-    dependencies:
-      minipass: 7.1.3
-
   mitt@3.0.1: {}
 
   modern-tar@0.8.4: {}
@@ -10898,7 +10873,7 @@ snapshots:
       kleur: 3.0.3
       sisteransi: 1.0.5
 
-  protobufjs@8.6.6:
+  protobufjs@8.8.1:
     dependencies:
       long: 5.3.2
 
@@ -11379,13 +11354,7 @@ snapshots:
 
   tapable@2.3.3: {}
 
-  tar@7.5.24:
-    dependencies:
-      '@isaacs/fs-minipass': 4.0.1
-      chownr: 3.0.0
-      minipass: 7.1.3
-      minizlib: 3.1.0
-      yallist: 5.0.0
+  tar@8.1.1: {}
 
   terminal-size@4.0.1: {}
 
@@ -11752,8 +11721,6 @@ snapshots:
   y18n@5.0.8: {}
 
   yallist@3.1.1: {}
-
-  yallist@5.0.0: {}
 
   yaml@2.9.1: {}
 

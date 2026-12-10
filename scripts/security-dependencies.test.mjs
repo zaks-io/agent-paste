@@ -3,13 +3,14 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-function consumerDependency(workspace, chain) {
+function consumerManifest(workspace, chain) {
   let manifest = join(root, workspace, "package.json");
   for (const name of chain) {
     const found = createRequire(manifest)
@@ -19,7 +20,11 @@ function consumerDependency(workspace, chain) {
     if (!found) throw new Error(`Missing dependency ${name} from ${manifest}`);
     manifest = realpathSync(found);
   }
-  return createRequire(manifest)(".");
+  return manifest;
+}
+
+function consumerDependency(workspace, chain) {
+  return createRequire(consumerManifest(workspace, chain))(".");
 }
 
 const shell = consumerDependency("apps/evals", ["@daytona/sdk", "shell-quote"]);
@@ -29,6 +34,7 @@ const { glob } = consumerDependency("apps/web", sentryGlobChain);
 const { Minimatch } = consumerDependency("apps/web", [...sentryGlobChain, "minimatch"]);
 const strykerMinimatch = consumerDependency("packages/billing", ["@stryker-mutator/core", "minimatch"]);
 const redirects = consumerDependency("apps/evals", ["@daytona/sdk", "axios", "follow-redirects"]);
+const daytonaImport = createRequire(consumerManifest("apps/evals", ["@daytona/sdk"]))("./cjs/utils/Import.js");
 
 async function listen(server) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -140,6 +146,32 @@ describe("dependency security regressions", () => {
   it("preserves spaces, quotes, and shell metacharacters in ordinary arguments", () => {
     const args = ["printf", "a b", "quote'", "$(echo injected)"];
     expect(shell.parse(shell.quote(args))).toEqual(args);
+  });
+
+  it("archives a Daytona image context with the tar its loader accepts", async () => {
+    const tar = await daytonaImport.dynamicImport("tar");
+    const directory = mkdtempSync(join(tmpdir(), "security-daytona-tar-"));
+    try {
+      mkdirSync(join(directory, "context", "nested"), { recursive: true });
+      writeFileSync(join(directory, "context", "Dockerfile"), "FROM scratch\n");
+      writeFileSync(join(directory, "context", "nested", "file.txt"), "payload");
+      // ObjectStorage.uploadAsTar's options and its Node stream conversion of tar 8's web stream.
+      const created = tar.create({ cwd: directory, portable: true, gzip: false }, ["context"]);
+      const chunks = [];
+      for await (const chunk of Readable.from(created, { objectMode: false })) chunks.push(chunk);
+      const archived = {};
+      for await (const entry of tar.entries(Buffer.concat(chunks))) {
+        archived[entry.path] = entry.type === "File" ? await entry.text() : entry.type;
+      }
+      expect(archived).toEqual({
+        "context/": "Directory",
+        "context/Dockerfile": "FROM scratch\n",
+        "context/nested/": "Directory",
+        "context/nested/file.txt": "payload",
+      });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   it("preserves cyclic loader data and typed values through TanStack's serializer", () => {
