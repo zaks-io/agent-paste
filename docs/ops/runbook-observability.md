@@ -111,7 +111,8 @@ and production. Axiom and Sentry were queried for the previous seven days.
   and application logs from Upload. No recent Content application log was found.
 - The six native-tracing Workers selected only `axiom-traces`. The account's
   `sentry-agent-paste-traces` destination was enabled but had never reported a
-  successful export. The repository change adds that destination to all six.
+  successful export. PR #671 added that destination to all six; PR #691 later
+  removed it, so native traces export only to `axiom-traces`.
 - Jobs, MCP, and Stream lacked `SENTRY_DSN` in both environments. API, Upload,
   Content, Apex, and Web had a binding. The workflows did not pass a DSN, Web
   was missing from DSN secret routing, and PR preview secrets omitted the DSN.
