@@ -2,14 +2,14 @@ import { existsSync, mkdirSync, mkdtempSync, readdir, realpathSync, rmSync, writ
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-function consumerDependency(workspace, chain) {
+function consumerManifest(workspace, chain) {
   let manifest = join(root, workspace, "package.json");
   for (const name of chain) {
     const found = createRequire(manifest)
@@ -19,7 +19,11 @@ function consumerDependency(workspace, chain) {
     if (!found) throw new Error(`Missing dependency ${name} from ${manifest}`);
     manifest = realpathSync(found);
   }
-  return createRequire(manifest)(".");
+  return manifest;
+}
+
+function consumerDependency(workspace, chain) {
+  return createRequire(consumerManifest(workspace, chain))(".");
 }
 
 const shell = consumerDependency("apps/evals", ["@daytona/sdk", "shell-quote"]);
@@ -29,6 +33,8 @@ const { glob } = consumerDependency("apps/web", sentryGlobChain);
 const { Minimatch } = consumerDependency("apps/web", [...sentryGlobChain, "minimatch"]);
 const strykerMinimatch = consumerDependency("packages/billing", ["@stryker-mutator/core", "minimatch"]);
 const redirects = consumerDependency("apps/evals", ["@daytona/sdk", "axios", "follow-redirects"]);
+const daytonaManifest = consumerManifest("apps/evals", ["@daytona/sdk"]);
+const daytonaTar = consumerDependency("apps/evals", ["@daytona/sdk", "tar"]);
 
 async function listen(server) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -140,6 +146,57 @@ describe("dependency security regressions", () => {
   it("preserves spaces, quotes, and shell metacharacters in ordinary arguments", () => {
     const args = ["printf", "a b", "quote'", "$(echo injected)"];
     expect(shell.parse(shell.quote(args))).toEqual(args);
+  });
+
+  it("uploads a Daytona build context as a tar archive", async () => {
+    // Evals loads the SDK's ESM build, and ObjectStorage is not exported from its entry point.
+    const { ObjectStorage } = await import(pathToFileURL(join(dirname(daytonaManifest), "esm", "ObjectStorage.js")));
+    const uploads = [];
+    const s3 = createServer((request, response) => {
+      const chunks = [];
+      request.on("data", (chunk) => chunks.push(chunk));
+      request.on("end", () => {
+        if (request.method === "GET") {
+          response.writeHead(200, { "Content-Type": "application/xml" });
+          response.end("<ListBucketResult><KeyCount>0</KeyCount><IsTruncated>false</IsTruncated></ListBucketResult>");
+          return;
+        }
+        const { pathname } = new URL(request.url, "http://s3.invalid");
+        uploads.push({ method: request.method, path: pathname, body: Buffer.concat(chunks) });
+        response.writeHead(200, { ETag: '"fixture"' });
+        response.end();
+      });
+    });
+    const directory = mkdtempSync(join(tmpdir(), "security-daytona-tar-"));
+    try {
+      mkdirSync(join(directory, "context", "nested"), { recursive: true });
+      writeFileSync(join(directory, "context", "Dockerfile"), "FROM scratch\n");
+      writeFileSync(join(directory, "context", "nested", "file.txt"), "payload");
+      const storage = new ObjectStorage({
+        endpointUrl: await listen(s3),
+        region: "us-east-1",
+        accessKeyId: "fixture",
+        secretAccessKey: "fixture",
+        bucketName: "contexts",
+      });
+      const hash = await storage.upload(join(directory, "context"), "org", "context");
+      expect(uploads.map(({ method, path }) => ({ method, path }))).toEqual([
+        { method: "PUT", path: `/contexts/org/${hash}/context.tar` },
+      ]);
+      const archived = {};
+      for await (const entry of daytonaTar.entries(uploads[0].body)) {
+        archived[entry.path] = entry.type === "File" ? await entry.text() : entry.type;
+      }
+      expect(archived).toEqual({
+        "context/": "Directory",
+        "context/Dockerfile": "FROM scratch\n",
+        "context/nested/": "Directory",
+        "context/nested/file.txt": "payload",
+      });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+      await close(s3);
+    }
   });
 
   it("preserves cyclic loader data and typed values through TanStack's serializer", () => {

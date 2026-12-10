@@ -95,12 +95,23 @@ minimatch 11.0.10 throws `RangeError` when globstar-parent
 preprocessing would exceed `braceExpandMax`, rather than truncating the
 expansion. The regression test now expects that rejection from both consumers.
 
-tar 7.5.24 under `@daytona/sdk` 0.234.1 still blocks attestation. Its 22
-advisories are in extraction and parsing; Daytona only creates archives, and
-only when building an image from local files, which evals never does. Every fix
-is in tar 8, whose `create()` returns a web `ReadableStream`. Daytona 0.234.1
-pipes that result as a Node stream, so the fix needs Daytona 0.234.3, which
-clears the seven-day release delay on 2026-12-10.
+tar 7.5.24 under `@daytona/sdk` 0.234.1 had 22 advisories, all in extraction
+and parsing; Daytona only creates archives, and only when building an image
+from local files, which evals never does. Every fix is in tar 8, whose
+`create()` returns a web `ReadableStream` that Daytona 0.234.1 piped as a Node
+stream. Evals now uses Daytona 0.234.3, which converts either stream type and
+accepts `^7.5.23 || ^8.0.0`. The in-range `@daytona/sdk>tar` override keeps
+the lockfile on tar 8.0.2 or later, because pnpm would otherwise keep the
+locked 7.5.24 that still satisfies Daytona's range. A regression test runs the
+installed SDK's `ObjectStorage.upload` against a loopback S3 endpoint and reads
+the uploaded archive back; it fails with Daytona 0.234.1 and tar 8. Remove the
+override once Daytona's declared range excludes tar 7.
+
+The root protobufjs pin moved from 8.6.6 to 8.8.1 for
+[GHSA-vr58-973w-rrxh](https://github.com/advisories/GHSA-vr58-973w-rrxh) and
+[GHSA-v773-3wx6-qc35](https://github.com/advisories/GHSA-v773-3wx6-qc35),
+published 2026-12-09 and fixed in 8.8.0. Its only consumer is the
+OpenTelemetry gRPC exporter under Daytona in evals.
 
 ## Snyk workspace report contract (AP-487)
 
