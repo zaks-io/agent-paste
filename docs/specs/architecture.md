@@ -83,8 +83,8 @@ for the direct-origin and isolation decisions.
 
 All eight deployable Workers export structured console logs through the
 Cloudflare destination `axiom-logs`. Workers with native tracing enabled
-(`api`, `jobs`, `mcp`, `apex`, `web`, and the dormant `stream`) export traces to
-both `axiom-traces` and `sentry-agent-paste-traces`. Standing preview and
+(`api`, `jobs`, `mcp`, `apex`, `web`, and the dormant `stream`) export traces
+only to `axiom-traces`. Standing preview and
 production inherit these destinations from the root Wrangler config. Generated
 PR previews preserve each Worker's observability settings.
 
@@ -130,10 +130,11 @@ source-map build uses that release too. Trace-linked logs retain their active
 span association after sanitization.
 
 Native Cloudflare exports and SDK application traces are separate tracing
-contexts. Exporting both to Sentry does not join them: Cloudflare currently does
-not propagate native context to external services or expose native trace/span
-IDs through its custom-span API. Native exports remain platform diagnostics;
-the SDK owns supported application trace continuity.
+contexts. Native traces go to Axiom only; Sentry receives SDK traces. Cloudflare
+currently does not propagate native context to external services or expose
+native trace/span IDs through its custom-span API, so the two cannot be joined.
+Native exports remain platform diagnostics; the SDK owns supported application
+trace continuity.
 
 See the [observability runbook](../ops/runbook-observability.md) for destination
 setup, deployed-state verification, and the dated audit of remaining live gaps.

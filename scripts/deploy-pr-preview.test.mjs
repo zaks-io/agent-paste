@@ -202,7 +202,7 @@ describe("Worker observability export contract", () => {
       } else {
         expect(observability.traces).toMatchObject({
           enabled: true,
-          destinations: ["axiom-traces", "sentry-agent-paste-traces"],
+          destinations: ["axiom-traces"],
         });
       }
       const vars = environment ? config.env[environment].vars : config.vars;
