@@ -2,7 +2,7 @@ import {
   seedEncryptedRevisionFile,
   testArtifactBytesEncryptionEnv,
 } from "@agent-paste/storage/test-helpers/encrypted-artifact-fixture";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { type Env, handleRequest, signContentToken } from "./index.js";
 
 const workspaceId = "00000000-0000-4000-8000-000000000001";
@@ -99,6 +99,10 @@ describe("gzip content responses", () => {
   });
 
   it("revalidates each representation with its own ETag before reading R2", async () => {
+    // max-age counts down from the token expiry; freeze Date so a slow run
+    // cannot cross a second boundary between the compared responses.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    onTestFinished(() => vi.useRealTimers());
     const { fetchFile, get } = await servedFile("style.css", "body{color:red}".repeat(50));
     const gzipped = await fetchFile({ headers: GZIP });
     const identity = await fetchFile();

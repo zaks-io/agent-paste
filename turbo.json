@@ -47,10 +47,12 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["VITEST_MAX_WORKERS"],
       "outputs": []
     },
     "test:coverage": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["VITEST_MAX_WORKERS"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/vitest.shared.config.ts",

@@ -16,12 +16,24 @@ pre-commit:
         BASE="$(git rev-parse --verify origin/main 2>/dev/null || git rev-parse --verify HEAD)"
         pnpm exec turbo run typecheck --filter="...[$BASE]"
 
+# Uncapped, Turbo runs 10 test tasks and each Vitest run starts
+# availableParallelism - 1 forks, so ~70 workers boot at once and start-up
+# SIGTERMs or wall-clock assertions flake the gate (AP-497). Both caps are
+# documented runtime limits: Turbo reads TURBO_CONCURRENCY, Vitest reads
+# VITEST_MAX_WORKERS (a passThroughEnv on the turbo.json test tasks, so its
+# value never changes task hashes).
 pre-push:
   commands:
     verify:
       # Cached — per-package checks are safe to cache, keep push fast.
+      env:
+        TURBO_CONCURRENCY: "4"
+        VITEST_MAX_WORKERS: "2"
       run: pnpm verify
     test-coverage:
+      env:
+        TURBO_CONCURRENCY: "4"
+        VITEST_MAX_WORKERS: "2"
       # Force the per-workspace coverage run (`--force`) so a stale turbo cache
       # cannot serve a false green: the root merge then enforces the repo-wide
       # threshold on freshly recomputed artifacts, matching CI exactly. A cached
