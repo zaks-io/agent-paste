@@ -12,6 +12,7 @@
     "tsconfig.base.json"
   ],
   "globalEnv": ["CI", "NODE_ENV"],
+  "globalPassThroughEnv": ["VITEST_MAX_WORKERS"],
   "futureFlags": {
     "longerSignatureKey": true
   },

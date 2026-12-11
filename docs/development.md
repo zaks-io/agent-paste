@@ -243,7 +243,12 @@ Turbo typecheck for packages affected since `origin/main` with a local `HEAD`
 fallback. `pre-push` runs the full `pnpm verify` (format, Knip, duplication,
 dependency-graph, lint, typecheck, tests, OpenAPI, and DB checks) plus `pnpm test:coverage:strict`
 (cache-busted coverage) so a push matches the CI `Validate` gate before it
-leaves the machine.
+leaves the machine. Both pre-push commands run with `TURBO_CONCURRENCY=4` and
+`VITEST_MAX_WORKERS=2`: uncapped, Turbo's 10 parallel test tasks each start
+`availableParallelism() - 1` Vitest forks, and the resulting worker storm
+flaked the gate with start-up SIGTERMs and timing assertions (AP-497).
+`turbo.json` passes `VITEST_MAX_WORKERS` through without hashing it, so CI and
+cache keys are unaffected. Set either variable yourself to tune a manual run.
 
 Hooks are installed by `pnpm install` (the `prepare` script) and by
 `pnpm setup:worktree`. Installation is skipped only inside GitHub Actions
