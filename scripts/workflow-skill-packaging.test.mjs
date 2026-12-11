@@ -14,7 +14,7 @@ it("runs the vendored tick planner from an isolated skill package", () => {
     const input = join(directory, "input.json");
     writeFileSync(
       input,
-      JSON.stringify({ snapshot: { repo: "zaks-io/agent-paste", prs: [], linear: { issues: [] } } }),
+      JSON.stringify({ snapshot: { v: 3, repo: "zaks-io/agent-paste", prs: [], linear: { issues: [] } } }),
     );
     const output = execFileSync("node", [join(directory, "skill/scripts/tick-plan.mjs"), input], {
       encoding: "utf8",
