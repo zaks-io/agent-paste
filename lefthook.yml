@@ -20,7 +20,8 @@ pre-commit:
 # availableParallelism - 1 forks, so ~70 workers boot at once and start-up
 # SIGTERMs or wall-clock assertions flake the gate (AP-497). Both caps are
 # documented runtime limits: Turbo reads TURBO_CONCURRENCY, Vitest reads
-# VITEST_MAX_WORKERS (passed through turbo.json without changing task hashes).
+# VITEST_MAX_WORKERS (a passThroughEnv on the turbo.json test tasks, so its
+# value never changes task hashes).
 pre-push:
   commands:
     verify:

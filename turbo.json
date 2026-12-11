@@ -12,7 +12,6 @@
     "tsconfig.base.json"
   ],
   "globalEnv": ["CI", "NODE_ENV"],
-  "globalPassThroughEnv": ["VITEST_MAX_WORKERS"],
   "futureFlags": {
     "longerSignatureKey": true
   },
@@ -48,10 +47,12 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["VITEST_MAX_WORKERS"],
       "outputs": []
     },
     "test:coverage": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["VITEST_MAX_WORKERS"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/vitest.shared.config.ts",

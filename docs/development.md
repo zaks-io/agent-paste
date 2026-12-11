@@ -247,8 +247,10 @@ leaves the machine. Both pre-push commands run with `TURBO_CONCURRENCY=4` and
 `VITEST_MAX_WORKERS=2`: uncapped, Turbo's 10 parallel test tasks each start
 `availableParallelism() - 1` Vitest forks, and the resulting worker storm
 flaked the gate with start-up SIGTERMs and timing assertions (AP-497).
-`turbo.json` passes `VITEST_MAX_WORKERS` through without hashing it, so CI and
-cache keys are unaffected. Set either variable yourself to tune a manual run.
+The `test` and `test:coverage` tasks in `turbo.json` pass `VITEST_MAX_WORKERS`
+through without hashing its value, so changing the cap or leaving it unset (as
+CI does) never changes cache keys. Set either variable yourself to tune a manual
+run.
 
 Hooks are installed by `pnpm install` (the `prepare` script) and by
 `pnpm setup:worktree`. Installation is skipped only inside GitHub Actions
