@@ -13,7 +13,8 @@ export const VERSIONED_SECRET_PROFILES = {
       { app: "content", worker: "agent-paste-content" },
       { app: "jobs", worker: "agent-paste-jobs" },
     ],
-    drainHint: "Wait at least the longest content-token TTL (default 15 minutes) before drop so kid 1 tokens expire.",
+    drainHint:
+      "After flip, wait for a jobs cron.content_capability_resign event from a tick at least 15 minutes after flip with signing_kid: 2, complete: true, and raced: 0 before drop.",
   },
   "upload-signing": {
     id: "upload-signing",
