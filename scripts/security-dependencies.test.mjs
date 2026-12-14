@@ -35,6 +35,7 @@ const strykerMinimatch = consumerDependency("packages/billing", ["@stryker-mutat
 const redirects = consumerDependency("apps/evals", ["@daytona/sdk", "axios", "follow-redirects"]);
 const daytonaManifest = consumerManifest("apps/evals", ["@daytona/sdk"]);
 const daytonaTar = consumerDependency("apps/evals", ["@daytona/sdk", "tar"]);
+const { JSDOM } = consumerDependency("apps/web", ["jsdom"]);
 
 async function listen(server) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -198,6 +199,27 @@ describe("dependency security regressions", () => {
       await close(s3);
     }
   });
+
+  it("loads a redirected page through jsdom's undici dispatcher", async () => {
+    // The undici 7.x override must not reach jsdom, whose dispatcher needs undici 8.
+    const server = createServer((request, response) => {
+      if (request.url === "/start") {
+        response.writeHead(302, { Location: "/final" });
+        response.end();
+        return;
+      }
+      response.writeHead(200, { "Content-Type": "text/html" });
+      response.end("<title>Final</title>");
+    });
+    try {
+      const dom = await JSDOM.fromURL(`${await listen(server)}/start`);
+      expect(dom.window.location.pathname).toBe("/final");
+      expect(dom.window.document.title).toBe("Final");
+      dom.window.close();
+    } finally {
+      await close(server);
+    }
+  }, 10_000);
 
   it("preserves cyclic loader data and typed values through TanStack's serializer", () => {
     const value = {
