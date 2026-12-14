@@ -70,7 +70,7 @@ overrides:
   shell-quote: 1.12.0
   source-map-js: 1.2.2
   typed-rest-client>qs: 6.16.1
-  undici: 7.30.5
+  undici@7: 7.30.5
   valibot: 1.4.2
   zod@>=4.0.0 <5.0.0: 4.6.7
 
@@ -6129,6 +6129,10 @@ packages:
     resolution: {integrity: sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==}
     engines: {node: '>=20.18.1'}
 
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
+    engines: {node: '>=22.19.0'}
+
   unenv@2.0.0-rc.24:
     resolution: {integrity: sha512-i7qRCmY42zmCwnYlh9H2SvLEypEFGye5iRmEMKjcGi7zk9UquigRjFtTLz0TYqr0ZGLZhaMHl/foy1bZR+Cwlw==}
 
@@ -10301,7 +10305,7 @@ snapshots:
       parse5-parser-stream: 8.1.1
       saxes: 6.0.0
       tough-cookie: 6.1.0
-      undici: 7.30.5
+      undici: 8.14.1
       w3c-xmlserializer: 6.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
@@ -11466,6 +11470,8 @@ snapshots:
   undici-types@7.24.6: {}
 
   undici@7.30.5: {}
+
+  undici@8.14.1: {}
 
   unenv@2.0.0-rc.24:
     dependencies:
