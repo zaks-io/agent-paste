@@ -53,7 +53,8 @@ function revertApplyLoop(directory) {
   }
 }
 
-function installedFixture() {
+/** Copy the repository's patch configuration and pinned consumer chain into a temporary install. */
+function installedFixture({ link = true } = {}) {
   const fixture = mkdtempSync(join(tmpdir(), "diff-verification-"));
   for (const file of ["patches", "package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"]) {
     cpSync(join(root, file), join(fixture, file), { recursive: true });
@@ -65,15 +66,17 @@ function installedFixture() {
   const copied = join(store, patched.split("/node_modules/.pnpm/")[1]);
   mkdirSync(join(copied, ".."), { recursive: true });
   symlinkSync(patched, copied);
-  for (const { workspace, chain } of diffConsumers) {
+  for (const { workspace, chain, snykPath } of diffConsumers) {
     mkdirSync(join(fixture, workspace), { recursive: true });
     cpSync(join(root, workspace, "package.json"), join(fixture, workspace, "package.json"));
-    for (const name of chain.slice(0, -1)) {
+    chain.slice(0, -1).forEach((name, i) => {
       const directory = join(fixture, "node_modules", name);
       mkdirSync(directory, { recursive: true });
-      writeFileSync(join(directory, "package.json"), JSON.stringify({ name }));
-    }
+      const version = snykPath[i + 1].slice(name.length + 1);
+      writeFileSync(join(directory, "package.json"), JSON.stringify({ name, version }));
+    });
   }
+  if (link) symlinkSync(patched, join(fixture, "node_modules/diff"));
   return { fixture, patched };
 }
 
@@ -122,20 +125,26 @@ describe("installed diff applyPatches mitigation", () => {
   });
 
   it.each([
-    ["patches/diff@9.0.0.patch", () => "changed patch"],
-    ["pnpm-workspace.yaml", (text) => text.replace("diff@9.0.0:", "diff@9.0.1:")],
-    ["package.json", (text) => text.replace('"diff@9.0.0":', '"diff@9.0.1":')],
-    ["pnpm-lock.yaml", (text) => text.replace(/hash: 3574\w+/, "hash: changed")],
-    ["pnpm-lock.yaml", (text) => `${text}\n      diff: 9.0.0\n`],
-  ])("rejects altered mitigation configuration in %s", (path, change) => {
-    const fixture = mkdtempSync(join(tmpdir(), "diff-verification-"));
+    ["patches/diff@9.0.0.patch", () => "changed patch", /Unexpected diff patch bytes/],
+    ["pnpm-workspace.yaml", (text) => text.replace("diff@9.0.0:", "diff@9.0.1:"), /workspace patch registration/],
+    ["package.json", (text) => text.replace('"diff@9.0.0":', '"diff@9.0.1":'), /manifest patch registration/],
+    ["pnpm-lock.yaml", (text) => text.replace(/hash: 3574\w+/, "hash: changed"), /Missing locked diff patch/],
+    ["pnpm-lock.yaml", (text) => `${text}\n      diff: 9.0.0\n`, /Unpatched lock reference/],
+    [
+      "node_modules/@tanstack/router-utils/package.json",
+      (text) => text.replace('"1.163.0"', '"1.164.0"'),
+      /consumer path changed since its review/,
+    ],
+  ])("rejects altered mitigation configuration in %s", (path, change, rejection) => {
+    const { fixture } = installedFixture();
     try {
-      for (const file of ["patches", "package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"]) {
-        cpSync(join(root, file), join(fixture, file), { recursive: true });
-      }
+      expect(verifyDiffPatch(fixture).allowedFindings).toHaveLength(diffConsumers.length);
       const target = join(fixture, path);
-      writeFileSync(target, change(readFileSync(target, "utf8")));
-      expect(() => verifyDiffPatch(fixture)).toThrow();
+      const original = readFileSync(target, "utf8");
+      const changed = change(original);
+      expect(changed).not.toBe(original);
+      writeFileSync(target, changed);
+      expect(() => verifyDiffPatch(fixture)).toThrow(rejection);
     } finally {
       rmSync(fixture, { recursive: true });
     }
@@ -144,7 +153,6 @@ describe("installed diff applyPatches mitigation", () => {
   it("ignores an orphan raw store copy while every active consumer resolves the patch", () => {
     const { fixture, patched } = installedFixture();
     try {
-      symlinkSync(patched, join(fixture, "node_modules/diff"));
       const orphan = join(fixture, "node_modules/.pnpm/diff@9.0.0/node_modules/diff");
       cpSync(patched, orphan, { recursive: true });
       revertApplyLoop(orphan);
@@ -155,7 +163,7 @@ describe("installed diff applyPatches mitigation", () => {
   });
 
   it("fails closed if an active consumer resolves the unpatched recursion", async () => {
-    const { fixture, patched } = installedFixture();
+    const { fixture, patched } = installedFixture({ link: false });
     try {
       const active = join(fixture, "node_modules/diff");
       cpSync(patched, active, { recursive: true });
@@ -170,7 +178,7 @@ describe("installed diff applyPatches mitigation", () => {
   });
 
   it("rejects an export map that would reach the unpatched UMD build", () => {
-    const { fixture, patched } = installedFixture();
+    const { fixture, patched } = installedFixture({ link: false });
     try {
       const active = join(fixture, "node_modules/diff");
       cpSync(patched, active, { recursive: true });
@@ -186,47 +194,40 @@ describe("installed diff applyPatches mitigation", () => {
 });
 
 describe("patched diff Snyk disposition", () => {
-  const paths = [
-    [
-      "@agent-paste/web@0.0.0",
-      "@tanstack/react-start@1.170.0",
-      "@tanstack/react-start-rsc@0.1.69",
-      "@tanstack/router-utils@1.163.0",
-      "diff@9.0.0",
-    ],
-  ];
-  const rule = {
-    id: diffFinding.id,
-    module: "diff",
-    version: "9.0.0",
-    target: "apps/web/package.json",
-    paths,
-    reason: diffFinding.reason,
-  };
-  const evaluate = (change = {}) =>
+  const { allowedFindings } = verifyDiffPatch(root);
+  const path = diffConsumers[0].snykPath;
+  const evaluate = (findings) =>
     evaluateSnykPolicy(
       JSON.stringify([
         {
           ok: false,
           path: "/fixture/web",
           displayTargetFile: "apps/web/package.json",
-          vulnerabilities: [
-            { id: diffFinding.id, name: "diff", version: "9.0.0", severity: "high", from: paths[0], ...change },
-          ],
+          vulnerabilities: findings.map((change) => ({
+            id: diffFinding.id,
+            name: "diff",
+            version: "9.0.0",
+            severity: "high",
+            from: path,
+            ...change,
+          })),
         },
       ]),
-      { repoRoot: "/fixture", expectedTargets: ["apps/web/package.json"], allowedFindings: [rule] },
+      { repoRoot: "/fixture", expectedTargets: ["apps/web/package.json"], allowedFindings },
     );
 
-  it("accepts only the exact advisory, version, target, and verified path", () => {
-    expect(evaluate().status).toBe(0);
-    for (const change of [
-      { id: "SNYK-JS-DIFF-other" },
-      { name: "another-package" },
-      { version: "8.0.4" },
-      { from: [...paths[0].slice(0, -1), "unknown@1.0.0", "diff@9.0.0"] },
-      { severity: "critical", id: "SNYK-JS-DIFF-other" },
-    ])
-      expect(evaluate(change).status).toBe(1);
+  it("allows exactly the reviewed Snyk paths through the production rules", () => {
+    expect(allowedFindings.map((rule) => rule.paths)).toEqual(diffConsumers.map(({ snykPath }) => [snykPath]));
+    expect(evaluate(diffConsumers.map(({ snykPath }) => ({ from: snykPath }))).status).toBe(0);
+  });
+
+  it.each([
+    { id: "SNYK-JS-DIFF-other" },
+    { name: "another-package" },
+    { version: "8.0.4" },
+    { from: [...path.slice(0, -2), "@tanstack/router-utils@1.164.0", "diff@9.0.0"] },
+    { from: [...path.slice(0, -1), "unknown@1.0.0", "diff@9.0.0"] },
+  ])("blocks a finding that differs from the reviewed rule: %j", (change) => {
+    expect(evaluate([change]).status).toBe(1);
   });
 });

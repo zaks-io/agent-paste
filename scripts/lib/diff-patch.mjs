@@ -20,9 +20,21 @@ const ROOT_EXPORT = {
 const SYNCHRONOUS_FILES = 20_000;
 
 const routerUtils = ["@tanstack/react-start", "@tanstack/react-start-rsc", "@tanstack/router-utils", "diff"];
+const reviewedRouterUtils = [
+  "@tanstack/react-start@1.170.0",
+  "@tanstack/react-start-rsc@0.1.69",
+  "@tanstack/router-utils@1.163.0",
+  "diff@9.0.0",
+];
+// Each Snyk path names the consumer versions reviewed for this disposition. An upgrade anywhere
+// on a path fails verification until the new consumer is reviewed and its path updated here.
 export const diffConsumers = [
-  { workspace: "apps/web", chain: routerUtils },
-  { workspace: "apps/web", chain: ["@workos/authkit-tanstack-react-start", ...routerUtils] },
+  { workspace: "apps/web", chain: routerUtils, snykPath: ["@agent-paste/web@0.0.0", ...reviewedRouterUtils] },
+  {
+    workspace: "apps/web",
+    chain: ["@workos/authkit-tanstack-react-start", ...routerUtils],
+    snykPath: ["@agent-paste/web@0.0.0", "@workos/authkit-tanstack-react-start@0.12.1", ...reviewedRouterUtils],
+  },
 ];
 
 export const diffFinding = {
@@ -38,14 +50,25 @@ export const diffFinding = {
  * @param {{ workspace: string, chain: string[] }} consumer
  */
 export function resolveDiffConsumer(repoRoot, consumer) {
+  return resolveConsumerChain(repoRoot, consumer).directory;
+}
+
+/** @param {string} repoRoot @param {{ workspace: string, chain: string[] }} consumer */
+function resolveConsumerChain(repoRoot, consumer) {
   let manifest = resolve(repoRoot, consumer.workspace, "package.json");
+  const versioned = () => {
+    const { name, version } = JSON.parse(readFileSync(manifest, "utf8"));
+    return version ? `${name}@${version}` : name;
+  };
+  const path = [versioned()];
   for (const name of consumer.chain) {
     const candidates = createRequire(manifest).resolve.paths(name) ?? [];
     const found = candidates.map((path) => join(path, name, "package.json")).find(existsSync);
     assert(found, `Missing installed dependency ${name} from ${manifest}`);
     manifest = realpathSync(found);
+    path.push(versioned());
   }
-  return dirname(manifest);
+  return { directory: dirname(manifest), path };
 }
 
 /** Fail closed before Snyk may dispose of the version-only advisory.
@@ -61,7 +84,20 @@ export function verifyDiffPatch(repoRoot) {
   verifyLockedPatch(readFileSync(join(repoRoot, "pnpm-lock.yaml"), "utf8"));
   const store = join(repoRoot, "node_modules/.pnpm");
   verifyLockedPatch(readFileSync(join(store, "lock.yaml"), "utf8"));
-  const directories = new Set(diffConsumers.map((consumer) => resolveDiffConsumer(repoRoot, consumer)));
+  const directories = new Set();
+  const allowedFindings = diffConsumers.map((consumer) => {
+    const { directory, path } = resolveConsumerChain(repoRoot, consumer);
+    assert.deepEqual(path, consumer.snykPath, "diff consumer path changed since its review");
+    directories.add(directory);
+    return {
+      id: diffFinding.id,
+      module: diffFinding.packageName,
+      version: diffFinding.version,
+      target: join(consumer.workspace, "package.json"),
+      paths: [consumer.snykPath],
+      reason: diffFinding.reason,
+    };
+  });
   const patchedCopy = `diff@9.0.0_patch_hash=${PATCH_SHA256}`;
   directories.add(realpathSync(join(store, patchedCopy, "node_modules/diff")));
   for (const directory of directories) {
@@ -78,6 +114,7 @@ export function verifyDiffPatch(repoRoot) {
     patchSha256: PATCH_SHA256,
     applySha256: APPLY_SHA256,
     verifiedCopies: [...directories],
+    allowedFindings,
     inactiveStoreCopies: readdirSync(store).filter((name) => name.startsWith("diff@") && name !== patchedCopy),
   };
 }

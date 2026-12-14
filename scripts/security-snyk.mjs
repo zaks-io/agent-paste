@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bracesConsumers, bracesFinding, verifyBracesPatch } from "./lib/braces-patch.mjs";
-import { diffConsumers, diffFinding, verifyDiffPatch } from "./lib/diff-patch.mjs";
+import { verifyDiffPatch } from "./lib/diff-patch.mjs";
 import { verifyPicomatchPatch } from "./lib/picomatch-patch.mjs";
 import { evaluateSnykPolicy } from "./lib/snyk-vulnerability-policy.mjs";
 import { verifyZodBuildConsumers } from "./lib/zod-build-policy.mjs";
@@ -82,16 +82,7 @@ try {
     reason: bracesFinding.reason,
   }));
   allowedFindings.push(...picomatchVerification.allowedFindings);
-  allowedFindings.push(
-    ...diffConsumers.map((consumer) => ({
-      id: diffFinding.id,
-      module: diffFinding.packageName,
-      version: diffFinding.version,
-      target: join(consumer.workspace, "package.json"),
-      paths: [consumerPath(consumer)],
-      reason: diffFinding.reason,
-    })),
-  );
+  allowedFindings.push(...diffVerification.allowedFindings);
   const expectedTargets = [
     "package.json",
     ...["apps", "packages"].flatMap((directory) =>

@@ -157,11 +157,14 @@ Before any Snyk disposition, `scripts/lib/diff-patch.mjs` checks:
   active reference and snapshot on the patched version;
 - the digests of both patched builds in every resolved consumer copy;
 - an export map that still resolves only those builds;
+- that both installed consumer chains still match the reviewed versioned paths,
+  so an upgrade of TanStack Start, router-utils, or the AuthKit integration
+  fails verification until its use of diff is reviewed;
 - that 20,000 synchronous single-file patches apply and complete exactly once.
 
 Failed verification fails the Snyk job and enables no exception. Snyk then
-allows only this advisory, diff 9.0.0, the apps/web manifest, and the two
-complete versioned paths through router-utils. Raw reports are preserved, and
+allows only this advisory, diff 9.0.0, the apps/web manifest, and those two
+reviewed paths. Raw reports are preserved, and
 unreferenced pnpm store copies are recorded. Remove the patch, verifier,
 disposition, and tests together once a jsdiff release with the fix clears the
 seven-day age gate and router-utils resolves it.
