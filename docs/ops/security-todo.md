@@ -113,6 +113,24 @@ The root protobufjs pin moved from 8.6.6 to 8.8.1 for
 published 2026-12-09 and fixed in 8.8.0. Its only consumer is the
 OpenTelemetry gRPC exporter under Daytona in evals.
 
+## Snyk SCA remediation (AP-504)
+
+The 2026-12-14 Snyk scan (run 49346735658, after #695 cleared the fflate finding)
+blocked on two packages.
+
+undici 7.30.2 had 11 Snyk advisories, published 2026-12-05 and fixed in 7.30.4;
+see the [7.30.4 release notes](https://github.com/nodejs/undici/releases/tag/v7.30.4).
+The root `undici` override moves from 7.30.2 to 7.30.5, the newest 7.x patch. Its
+consumers are wrangler (which pins undici exactly), `@cloudflare/workers-utils`,
+miniflare and jsdom. None of them is bundled into a Worker. Upgrading wrangler
+does not help: wrangler 4.173.1 pins undici 8.13.1, and the 8.x fix is 8.14.1. Keep
+the override until the locked wrangler pins a fixed undici.
+
+[SNYK-JS-DIFF-24169313](https://security.snyk.io/vuln/SNYK-JS-DIFF-24169313)
+affects `applyPatches()` in diff 9.0.0, the latest release. The fix is merged
+upstream but not published. The only consumer is the route-tree logger in
+`@tanstack/router-utils`, which calls `diffWords`. It still blocks the Snyk scan; AP-504 tracks the decision.
+
 ## Snyk workspace report contract (AP-487)
 
 Snyk's pnpm report can set `path` to the repository plus an unscoped package
