@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bracesConsumers, bracesFinding, verifyBracesPatch } from "./lib/braces-patch.mjs";
+import { verifyDiffPatch } from "./lib/diff-patch.mjs";
 import { verifyPicomatchPatch } from "./lib/picomatch-patch.mjs";
 import { evaluateSnykPolicy } from "./lib/snyk-vulnerability-policy.mjs";
 import { verifyZodBuildConsumers } from "./lib/zod-build-policy.mjs";
@@ -40,6 +41,7 @@ function consumerPath({ workspace, chain }) {
 try {
   const verification = verifyBracesPatch(root);
   const picomatchVerification = verifyPicomatchPatch(root);
+  const diffVerification = verifyDiffPatch(root);
   const zodVerification = verifyZodPatch(root);
   const zodBuildVerification = verifyZodBuildConsumers(root);
   const build = spawnSync(
@@ -67,6 +69,7 @@ try {
   writeReport("mitigation.json", {
     braces: verification,
     picomatch: picomatchVerification,
+    diff: diffVerification,
     zod: zodVerification,
     zodBuild: zodBuildVerification,
   });
@@ -79,6 +82,7 @@ try {
     reason: bracesFinding.reason,
   }));
   allowedFindings.push(...picomatchVerification.allowedFindings);
+  allowedFindings.push(...diffVerification.allowedFindings);
   const expectedTargets = [
     "package.json",
     ...["apps", "packages"].flatMap((directory) =>
