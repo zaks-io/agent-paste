@@ -156,6 +156,7 @@
     },
     "patchedDependencies": {
       "braces@3.0.3": "patches/braces@3.0.3.patch",
+      "diff@9.0.0": "patches/diff@9.0.0.patch",
       "picomatch@2.3.2": "patches/picomatch@2.3.2.patch",
       "picomatch@4.0.7": "patches/picomatch@4.0.7.patch"
     }

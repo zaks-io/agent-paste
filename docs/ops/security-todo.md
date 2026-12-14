@@ -129,11 +129,42 @@ of these consumers is bundled into a Worker. Upgrading wrangler does not help:
 wrangler 4.173.1 pins undici 8.13.1, and the 8.x fix is 8.14.1. Keep the override
 until the locked wrangler pins a fixed undici.
 
+diff 9.0.0 has no fixed release; see
+[Diff applyPatches patch](#diff-applypatches-patch-ap-504).
+
+## Diff applyPatches patch (AP-504)
+
 [SNYK-JS-DIFF-24169313](https://security.snyk.io/vuln/SNYK-JS-DIFF-24169313)
-affects `applyPatches()` in diff 9.0.0, the latest release. The fix is merged
-upstream but not published. The only consumer is the route-tree logger in
-`@tanstack/router-utils`, which calls `diffWords`. It still blocks the Snyk
-scan; AP-504 tracks the decision.
+(`CVE-2026-147505`) affects `applyPatches()` in diff 9.0.0, the latest release
+as of 2026-12-14. It recursed once per file section, so a multi-file patch whose
+callbacks complete synchronously overflowed the stack. Upstream fixed it in
+[jsdiff #740](https://github.com/kpdecker/jsdiff/pull/740), merged 2026-11-24
+but not published.
+
+`patches/diff@9.0.0.patch` backports that loop to the ESM and CommonJS builds,
+`libesm/patch/apply.js` and `libcjs/patch/apply.js`, which are the only targets of
+the package's export map. The UMD files under `dist/` stay unpatched; no export
+condition reaches them. The only consumer is the route-tree logger in
+`@tanstack/router-utils`, reached through TanStack Start and the WorkOS AuthKit
+TanStack integration in apps/web. It calls `diffWords`, not `applyPatches`, and
+no diff code is in the web client or server bundles.
+
+Before any Snyk disposition, `scripts/lib/diff-patch.mjs` checks:
+
+- the patch digest and its registration in both package.json and
+  pnpm-workspace.yaml;
+- the locked patch in both the repository and installed pnpm locks, with every
+  active reference and snapshot on the patched version;
+- the digests of both patched builds in every resolved consumer copy;
+- an export map that still resolves only those builds;
+- that 20,000 synchronous single-file patches apply and complete exactly once.
+
+Failed verification fails the Snyk job and enables no exception. Snyk then
+allows only this advisory, diff 9.0.0, the apps/web manifest, and the two
+complete versioned paths through router-utils. Raw reports are preserved, and
+unreferenced pnpm store copies are recorded. Remove the patch, verifier,
+disposition, and tests together once a jsdiff release with the fix clears the
+seven-day age gate and router-utils resolves it.
 
 ## Snyk workspace report contract (AP-487)
 

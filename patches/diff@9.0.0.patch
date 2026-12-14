@@ -1,0 +1,112 @@
+diff --git a/libcjs/patch/apply.js b/libcjs/patch/apply.js
+index 610a072ca3e33ba48fdfc98e9302cbd6611c3ec0..61335ce3648fec612c814c864698b85fe29d1b24 100644
+--- a/libcjs/patch/apply.js
++++ b/libcjs/patch/apply.js
+@@ -242,23 +242,38 @@ function applyStructuredPatch(source, patch, options = {}) {
+ function applyPatches(uniDiff, options) {
+     const spDiff = typeof uniDiff === 'string' ? (0, parse_js_1.parsePatch)(uniDiff) : uniDiff;
+     let currentIndex = 0;
+-    function processIndex() {
+-        const index = spDiff[currentIndex++];
+-        if (!index) {
+-            return options.complete();
+-        }
+-        options.loadFile(index, function (err, data) {
+-            if (err) {
+-                return options.complete(err);
++    // Backport of jsdiff #740 (a2919b0): loop while callbacks complete synchronously instead
++    // of recursing once per file, so a large multi-file patch cannot overflow the stack.
++    function process() {
++        while (true) {
++            if (currentIndex >= spDiff.length) {
++                return options.complete();
+             }
+-            const updatedContent = applyPatch(data, index, options);
+-            options.patched(index, updatedContent, function (err) {
++            const index = spDiff[currentIndex++];
++            let synchronous = true;
++            let completedSynchronously = false;
++            options.loadFile(index, function (err, data) {
+                 if (err) {
+                     return options.complete(err);
+                 }
+-                processIndex();
++                const updatedContent = applyPatch(data, index, options);
++                options.patched(index, updatedContent, function (err) {
++                    if (err) {
++                        return options.complete(err);
++                    }
++                    if (synchronous) {
++                        completedSynchronously = true;
++                    }
++                    else {
++                        process();
++                    }
++                });
+             });
+-        });
++            if (!completedSynchronously) {
++                synchronous = false;
++                return;
++            }
++        }
+     }
+-    processIndex();
++    process();
+ }
+diff --git a/libesm/patch/apply.js b/libesm/patch/apply.js
+index fe2e8db5c465d27796c0a76d71e6bb847168cb6f..3f608770aceaba161ee9d6d22ac376017f8949ad 100644
+--- a/libesm/patch/apply.js
++++ b/libesm/patch/apply.js
+@@ -235,23 +235,38 @@ function applyStructuredPatch(source, patch, options = {}) {
+ export function applyPatches(uniDiff, options) {
+     const spDiff = typeof uniDiff === 'string' ? parsePatch(uniDiff) : uniDiff;
+     let currentIndex = 0;
+-    function processIndex() {
+-        const index = spDiff[currentIndex++];
+-        if (!index) {
+-            return options.complete();
+-        }
+-        options.loadFile(index, function (err, data) {
+-            if (err) {
+-                return options.complete(err);
++    // Backport of jsdiff #740 (a2919b0): loop while callbacks complete synchronously instead
++    // of recursing once per file, so a large multi-file patch cannot overflow the stack.
++    function process() {
++        while (true) {
++            if (currentIndex >= spDiff.length) {
++                return options.complete();
+             }
+-            const updatedContent = applyPatch(data, index, options);
+-            options.patched(index, updatedContent, function (err) {
++            const index = spDiff[currentIndex++];
++            let synchronous = true;
++            let completedSynchronously = false;
++            options.loadFile(index, function (err, data) {
+                 if (err) {
+                     return options.complete(err);
+                 }
+-                processIndex();
++                const updatedContent = applyPatch(data, index, options);
++                options.patched(index, updatedContent, function (err) {
++                    if (err) {
++                        return options.complete(err);
++                    }
++                    if (synchronous) {
++                        completedSynchronously = true;
++                    }
++                    else {
++                        process();
++                    }
++                });
+             });
+-        });
++            if (!completedSynchronously) {
++                synchronous = false;
++                return;
++            }
++        }
+     }
+-    processIndex();
++    process();
+ }

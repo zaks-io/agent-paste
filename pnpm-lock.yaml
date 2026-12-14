@@ -78,6 +78,9 @@ patchedDependencies:
   braces@3.0.3:
     hash: 36ee6956e6eb776c159142f683631b4c638917ebf5d04a6a61f9771a119eaa60
     path: patches/braces@3.0.3.patch
+  diff@9.0.0:
+    hash: 3574e3fc6a90d19179613ac5adf724ae604a07d38f5fc982ae8b9144ec866393
+    path: patches/diff@9.0.0.patch
   picomatch@2.3.2:
     hash: 86a04a2f952e69d16469a541adacff57744457626ede5078a8d58227f867077b
     path: patches/picomatch@2.3.2.patch
@@ -9033,7 +9036,7 @@ snapshots:
       '@babel/types': 7.29.8
       ansis: 4.4.0
       babel-dead-code-elimination: 1.0.12
-      diff: 9.0.0
+      diff: 9.0.0(patch_hash=3574e3fc6a90d19179613ac5adf724ae604a07d38f5fc982ae8b9144ec866393)
       pathe: 2.0.3
       tinyglobby: 0.2.17
     transitivePeerDependencies:
@@ -9674,7 +9677,7 @@ snapshots:
 
   diff-match-patch@1.0.5: {}
 
-  diff@9.0.0: {}
+  diff@9.0.0(patch_hash=3574e3fc6a90d19179613ac5adf724ae604a07d38f5fc982ae8b9144ec866393): {}
 
   doctypes@1.1.0: {}
 
