@@ -70,25 +70,11 @@ Operational notes from the Background Agents docs:
   well-scoped AP issues that can be verified locally or in CI. The queue-moving
   loop remains responsible for review, CI watching, and escalation.
 
-## Repo-Local Skills
+## Workflow skills
 
-Repo-local workflow skills are synced from upstream. In this checkout,
-`.agents/skills/ziw-*` are tracked directories and `.claude/skills/ziw-*`
-symlink back to them. Remote environments should preserve those links and must
-not hand-edit synced `ziw-*` skills in this repo.
-
-- `.claude/skills/ziw-implement`
-- `.claude/skills/ziw-code-review`
-- `.claude/skills/ziw-orchestrate`
-- `.claude/skills/ziw-pr`
-- `.claude/skills/ziw-triage`
-- `.claude/skills/ziw-to-issues`
-- `.claude/skills/ziw-setup`
-- `.claude/skills/agent-paste-neon-postgres`
-
-The `.agents/skills/*` and `.claude/skills/*` paths should resolve to the same
-skill files after clone. If a runtime cannot follow symlinks, read the tracked
-`.agents/skills/<name>` path directly for `ziw-*` skills.
+Install the shared workflows globally in the worker account using the command
+in [workflow config](workflow/config.md). The project-specific
+`.claude/skills/agent-paste-neon-postgres` skill stays in the checkout.
 
 Use `ziw-implement` for the implementation flow. Before opening a
 PR, run `ziw-code-review` as a read-only review pass. Let hosted CodeRabbit

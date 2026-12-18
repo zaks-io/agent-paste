@@ -1,29 +1,19 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-it("runs the vendored tick planner from an isolated skill package", () => {
-  const directory = mkdtempSync(join(tmpdir(), "agent-paste-planner-"));
-  try {
-    cpSync(fileURLToPath(new URL("../.agents/skills/ziw-orchestrate", import.meta.url)), join(directory, "skill"), {
-      recursive: true,
-    });
-    const input = join(directory, "input.json");
-    writeFileSync(
-      input,
-      JSON.stringify({ snapshot: { v: 3, repo: "zaks-io/agent-paste", prs: [], linear: { issues: [] } } }),
-    );
-    const output = execFileSync("node", [join(directory, "skill/scripts/tick-plan.mjs"), input], {
+it("keeps shared workflows out of the project skill directories", () => {
+  const root = new URL("../", import.meta.url);
+  const paths = execFileSync(
+    "git",
+    ["ls-files", "-z", "--", "skills", "agent/skills", ".agents/skills", ".claude/skills"],
+    {
+      cwd: root,
       encoding: "utf8",
-    });
-    const plan = JSON.parse(output);
-    expect(plan.repo).toBe("zaks-io/agent-paste");
-    expect(Array.isArray(plan.actions)).toBe(true);
-    expect(Array.isArray(plan.holds)).toBe(true);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
+    },
+  ).split("\0");
+
+  expect(paths.filter((path) => /(^|\/)skills\/ziw-/.test(path))).toEqual([]);
+  const local = "skills/agent-paste-neon-postgres/SKILL.md";
+  expect(readFileSync(new URL(`.agents/${local}`, root))).toEqual(readFileSync(new URL(`.claude/${local}`, root)));
 });

@@ -81,15 +81,13 @@ Read `docs/agents/workflow/config.md` before using the `ziw-*` skills
 `ziw-triage`, `ziw-to-issues`, `ziw-setup`); it is
 the metadata index for commands, tracker states, and safety rules.
 Shared workflow docs live in `docs/agents/workflow.md`.
-Use `docs/agents/skill-usage.md` to choose the smallest repo-local skill for a
+Use `docs/agents/skill-usage.md` to choose the smallest matching skill for a
 task. Use `docs/agents/autonomous-loop.md` for the detailed Linear state
 contract and queue-moving/worker loop. Use `docs/agents/repo-navigation.md`
 for the repo map and common lookup paths.
 
-**Never edit the `ziw-*` skills (`.agents/skills/ziw-*`) in this repo.** They are
-synced in from the upstream `zaks-io/skills` repo (see AP-298), so any local edit
-is silently overwritten on the next refresh and your change is lost. Do not
-rewrite, hand-patch, or "fix" a skill here. If a skill needs to change, record the
+Use the global `ziw-*` skills from `zaks-io/skills`. The workflow config
+includes the install command for each worker account. If a skill needs to change, record the
 needed change as a metadata-only note in the **AP-98 orchestrator friction log**
 (`category: config-gap`, with the target skill named); the skills agent reviews
 that log and applies fixes upstream. The same rule applies to any other
