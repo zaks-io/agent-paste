@@ -1,10 +1,7 @@
 # Skill Usage
 
-Use the smallest skill that matches the job. Repo-local workflow skills are
-synced from upstream. In this checkout, `.agents/skills/ziw-*` are the tracked
-skill directories and `.claude/skills/ziw-*` are symlinks back to them. Do not
-hand-edit synced `ziw-*` skills here; record needed changes in AP-98 as
-config-gap metadata.
+Use the smallest skill that matches the job. Shared `ziw-*` workflows are installed
+globally. See [workflow config](workflow/config.md) for setup and refresh.
 
 | Task                                                           | Skill                           |
 | -------------------------------------------------------------- | ------------------------------- |
@@ -31,24 +28,10 @@ Run these side by side:
 
 ## Runtime Locations
 
-- Claude reads repo-local skills from `.claude/skills`.
-- Codex reads repo-local skills through `.agents/skills`.
-- The two runtime paths must resolve to the same files. In this checkout,
-  `.claude/skills/ziw-*` symlink to `.agents/skills/ziw-*`; if a runtime cannot
-  follow symlinks, read `.agents/skills/<name>` directly.
-- Cursor Background Agents should read this file, `.cursor/rules/agent-paste.mdc`,
-  and `docs/agents/remote-cursor-agent.md`; they do not need personal global
-  skills to follow this workflow.
-
-Do not create runtime-specific copies of the workflow logic. Update
-`docs/agents/workflow.md` first. Do not update synced `ziw-*` skills locally.
-
-## Maintenance Guard
-
-Do not edit synced `ziw-*` skills in this repo. They are refreshed from the
-upstream skills repository, and local edits will be overwritten. If a skill
-needs to change, log the requested upstream fix in AP-98 with category
-`config-gap`.
+Codex reads `~/.agents/skills` and Claude reads `~/.claude/skills`. Cursor workers
+should also read `.cursor/rules/agent-paste.mdc` and [the remote guide](remote-cursor-agent.md).
+Keep `agent-paste-neon-postgres` in the repo. Log upstream workflow requests in
+AP-98 with category `config-gap`.
 
 ## Status Vocabulary
 

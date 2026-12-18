@@ -21,8 +21,8 @@ Codex should read:
 ## Claude
 
 Use Claude for planning, documentation, second-pass review, or implementation
-when the user explicitly chooses it. Claude should use the canonical skills
-under `.claude/skills`, not personal global skills.
+when the user explicitly chooses it. Claude loads shared `ziw-*` skills
+from `~/.claude/skills`.
 
 Claude should read the same shared workflow docs as Codex and any issue-linked
 specs, ADRs, or runbooks before editing.

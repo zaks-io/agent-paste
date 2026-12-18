@@ -86,11 +86,11 @@ carry the local contract summary and commands.
 
 For repo-local skill selection:
 
-- Use `.claude/skills/ziw-orchestrate/SKILL.md` for
+- Use `ziw-orchestrate` for
   the recurring implementation queue loop across Linear, agents, PR checks, and
   review feedback.
 - Use
-  `.claude/skills/ziw-code-review/SKILL.md` independent mode for
+  `ziw-code-review` independent mode for
   the periodic sidecar review of newly landed `main` commits that should become
   queued fixes.
 

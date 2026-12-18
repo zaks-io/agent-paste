@@ -211,7 +211,8 @@ Read first: `docs/agents/workflow.md`, `docs/agents/issue-tracker.md`,
   `agent-paste-daily-backlog-triage`, `status = "ACTIVE"`,
   `rrule = "FREQ=DAILY"`
 - Friction review automation: same daily Codex heartbeat
-- Handoff format: `.agents/skills/ziw-setup/references/handoff.md`
+- Handoff format: follow the Done sections in `ziw-implement` and `ziw-pr` and the lifecycle in
+  `~/.agents/skills/ziw-setup/references/workflow.md`
 
 ## Agent Access
 
@@ -230,8 +231,9 @@ Read first: `docs/agents/workflow.md`, `docs/agents/issue-tracker.md`,
 - Claude: planning, documentation, second-pass review, or implementation when
   the user picks it
 - Claude Code source of truth: `CLAUDE.md` imports `AGENTS.md`
-- Runtime skill links: `.claude/skills/ziw-*` symlink to tracked
-  `.agents/skills/ziw-*`; `agent-paste-neon-postgres` is the inverse link
+- Install or refresh the global `ziw-*` skills once per worker account with
+  `npx --yes skills@1.7.0 add zaks-io/skills -g -a codex claude-code cursor --skill '*' -y`.
+- Project skill: `.agents/skills/agent-paste-neon-postgres` links to the Claude skill.
 - Claude loop terminology: `/loop`, schedule, or wake-up timer
 - Codex automation terminology: heartbeat automation
 - Review model policy: strongest configured reasoning path for orchestration and
