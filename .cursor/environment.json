@@ -4,6 +4,6 @@
     "dockerfile": "Dockerfile",
     "context": ".."
   },
-  "install": "pnpm setup:codex --skip-env",
+  "install": "pnpm setup:codex --skip-env && npx --yes skills@1.7.0 add zaks-io/skills -g -a cursor --skill '*' -y",
   "terminals": []
 }
