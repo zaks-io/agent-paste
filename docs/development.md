@@ -225,8 +225,10 @@ deploy production from a laptop.
   advisory fix needs an exception, scope it to the exact release and remove
   it when the release is seven days old. See [security follow-ups](./ops/security-todo.md)
   and [pnpm's release-age settings](https://pnpm.io/settings#minimumreleaseageexclude).
-- The `semver@6` override upgrades Babel's version checks to `7.8.5` because
-  `6.3.1` fails pnpm's provenance policy. Semver 7 preserves the APIs Babel
+- The `semver@6` override upgrades Babel's version checks to `7.8.6` because
+  `6.3.1` fails pnpm's provenance policy. Keep all locked 7.x copies at
+  `7.8.6` or later to address [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+  Semver 7 preserves the APIs Babel
   uses; its [major-version changes](https://github.com/npm/node-semver/blob/v7.1.0/CHANGELOG.md)
   reorganize modules and drop old Node versions. Keep the trust policy enabled.
 - Turborepo runs with `envMode: "strict"` and signed remote cache artifacts.
