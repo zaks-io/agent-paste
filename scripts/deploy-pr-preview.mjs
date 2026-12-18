@@ -86,7 +86,10 @@ writeJson(
   ]),
 );
 writeJson(files.contentSecrets, pickSecrets("content", ["CONTENT_SIGNING_SECRET", "ARTIFACT_BYTES_ENCRYPTION_KEY"]));
-writeJson(files.jobsSecrets, pickSecrets("jobs", ["SMOKE_HARNESS_SECRET", "ARTIFACT_BYTES_ENCRYPTION_KEY"]));
+writeJson(
+  files.jobsSecrets,
+  pickSecrets("jobs", ["CONTENT_SIGNING_SECRET", "SMOKE_HARNESS_SECRET", "ARTIFACT_BYTES_ENCRYPTION_KEY"]),
+);
 writeJson(files.apexSecrets, optionalSentrySecrets("apex"));
 
 await ensurePreviewJobQueues();

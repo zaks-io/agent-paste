@@ -8,7 +8,7 @@ const CONTENT_CAPABILITY_DOMAIN_PATTERN =
   /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const MAX_CONTENT_CAPABILITY_DOMAIN_LENGTH = 217;
 const CONTENT_CAPABILITY_HOST_SUFFIX_PATTERN = /^(?:-[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?)?$/;
-const CONTENT_CAPABILITY_PREFIX = "content-capabilities/v1";
+export const CONTENT_CAPABILITY_PREFIX = "content-capabilities/v1/";
 const MAX_CONTENT_CAPABILITY_TOKEN_LENGTH = 64 * 1024;
 const MAX_CONTENT_CAPABILITY_ENTRYPOINT_LENGTH = 4 * 1024;
 
@@ -54,7 +54,7 @@ export function contentCapabilityObjectKey(capabilityId: string): string {
   if (!isContentCapabilityId(capabilityId)) {
     throw new Error("Invalid content capability ID.");
   }
-  return `${CONTENT_CAPABILITY_PREFIX}/${capabilityId}.json`;
+  return `${CONTENT_CAPABILITY_PREFIX}${capabilityId}.json`;
 }
 
 export function parseContentCapabilityDomain(value: string): string {
