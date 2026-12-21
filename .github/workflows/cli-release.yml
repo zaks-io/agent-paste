@@ -6,7 +6,7 @@ name: CLI Release
 # tooling (codesign + notarytool), and attaches everything to a single DRAFT
 # GitHub Release for human review before publishing.
 #
-# Native per-OS Blacksmith runners so each binary is built and smoke-checked on
+# Native GitHub-hosted runners so each binary is built and smoke-checked on
 # its real target OS. See AP-36 / AP-41.
 
 on:
@@ -40,19 +40,19 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            runner: blacksmith-2vcpu-ubuntu-2404
+            runner: ubuntu-24.04
             target: bun-linux-x64
             asset: agent-paste-linux-x64
           - name: linux-arm64
-            runner: blacksmith-2vcpu-ubuntu-2404-arm
+            runner: ubuntu-24.04-arm
             target: bun-linux-arm64
             asset: agent-paste-linux-arm64
           - name: macos-arm64
-            runner: blacksmith-6vcpu-macos-latest
+            runner: macos-15
             target: bun-darwin-arm64
             asset: agent-paste-darwin-arm64
           - name: windows-x64
-            runner: blacksmith-4vcpu-windows-2025
+            runner: windows-2025
             target: bun-windows-x64
             asset: agent-paste-windows-x64.exe
 
@@ -259,7 +259,7 @@ jobs:
   release:
     name: Draft release
     needs: build
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     environment: Production
     timeout-minutes: 30
     permissions:

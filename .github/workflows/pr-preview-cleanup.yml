@@ -37,7 +37,7 @@ env:
 jobs:
   cleanup:
     name: Cleanup PR Preview
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     if: >-
       ${{
@@ -121,7 +121,7 @@ jobs:
 
   reconcile-stale:
     name: Reconcile Stale PR Previews
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.pr_number == '') }}
     environment: Preview
