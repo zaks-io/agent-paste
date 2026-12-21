@@ -24,7 +24,7 @@ env:
 jobs:
   changes:
     name: Detect changes
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       # `code` is "true" unless EVERY changed file is docs-only. Computed by an
@@ -66,7 +66,7 @@ jobs:
     # Fast, incremental PR-range scan for quick feedback. The full-history scan
     # (plus a daily cron) lives in the dedicated Security workflow (ADR 0076).
     if: ${{ github.event_name == 'pull_request' }}
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
@@ -97,7 +97,7 @@ jobs:
     # `code` filter is false and every heavy step below is skipped, so the job
     # is a fast green no-op; on push to main it runs in full.
     needs: changes
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       RUN_CODE: ${{ needs.changes.outputs.code == 'true' }}
@@ -226,7 +226,7 @@ jobs:
     name: Postgres smoke
     needs: changes
     if: ${{ needs.changes.outputs.code == 'true' }}
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       postgres:

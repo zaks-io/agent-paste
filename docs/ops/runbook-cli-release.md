@@ -179,8 +179,7 @@ freshly advertised version can take a few minutes to appear.
 - **npm trusted publisher** configured on npmjs.com (org `zaks-io`, repo
   `agent-paste`, workflow `cli-advertise.yml`); a `0.0.0` placeholder is
   published so the package exists. No stored npm token. The npm publish job must
-  stay on a GitHub-hosted runner (`ubuntu-24.04` today); npm trusted publishing
-  does not support Blacksmith/self-hosted runners yet.
+  stay on a GitHub-hosted runner (`ubuntu-24.04` today).
 - **Repository visibility public before publishing an attested npm release**.
   This is separate from trusted-publisher configuration: npm provenance is not
   generated from private repositories. AP-254 owns the GitHub-side public repo

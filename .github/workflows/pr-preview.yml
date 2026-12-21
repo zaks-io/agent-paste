@@ -22,7 +22,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy PR Preview
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'full-pr-preview') }}
     permissions:
@@ -266,7 +266,7 @@ jobs:
   comment:
     name: Comment PR Preview Links
     needs: deploy
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     if: ${{ needs.deploy.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository && contains(github.event.pull_request.labels.*.name, 'full-pr-preview') }}
     permissions:
@@ -313,7 +313,7 @@ jobs:
 
   forked-pr:
     name: Skip Forked PR
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     if: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
       - name: Explain skip
