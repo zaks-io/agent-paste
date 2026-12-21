@@ -3,6 +3,100 @@
 Newest first. This is an operator-facing changelog for implemented project work;
 use `git log` for commit-level detail.
 
+## 2026-12-21
+
+### CI runners and dependency automation
+
+- CI, Security, preview, release, and production deploy workflows moved from
+  Blacksmith to standard GitHub-hosted runners
+  ([#701](https://github.com/zaks-io/agent-paste/pull/701)). Native CLI release targets are preserved.
+- Renovate proposes workspace dependency updates
+  ([#700](https://github.com/zaks-io/agent-paste/pull/700)). It groups coordinated native packages and leaves
+  sensitive upgrades for dashboard approval.
+- Deploy Production has failed since the runner move: the `content` routing
+  readiness probe receives HTTP 403 from the GitHub-hosted runner, so later
+  Workers are not redeployed. Neither commit changes runtime code. Tracked in
+  [AP-508](https://linear.app/zaks-io/issue/AP-508).
+
+## 2026-12-18
+
+### Dependency security remediation (AP-495, AP-504)
+
+- Moved cross-spawn, minimatch, glob, ws, protobufjs, undici, fflate, and semver
+  to fixed releases, and moved evals to tar 8 through Daytona 0.234.3.
+  Every fix cleared the seven-day release-age gate.
+- Patched the `diff` 9.0.0 `applyPatches` recursion locally because the
+  upstream fix is merged but unpublished.
+- Refreshed non-major dependencies and upgraded Vite, TanStack Start, Vitest,
+  and the Sentry SDKs to version 11 ([#688](https://github.com/zaks-io/agent-paste/pull/688)).
+- Native Cloudflare traces now export only to Axiom. Sentry still receives SDK
+  traces and errors ([#691](https://github.com/zaks-io/agent-paste/pull/691)).
+- The pre-push gate caps Turbo and Vitest concurrency to stop worker start-up
+  flakes ([AP-497](https://linear.app/zaks-io/issue/AP-497)).
+- Production deployed
+  [`72abb5d1`](https://github.com/zaks-io/agent-paste/commit/72abb5d12d3759cdef13c9e51e922b27108501f2):
+  [CI 50390601744](https://github.com/zaks-io/agent-paste/actions/runs/50390601744),
+  [Security 50390601840](https://github.com/zaks-io/agent-paste/actions/runs/50390601840), and
+  [Deploy Production 50390927517](https://github.com/zaks-io/agent-paste/actions/runs/50390927517) all succeeded
+  for that SHA.
+
+## 2026-11-01
+
+### Security remediation and scanner repair
+
+- Patched the TanStack Start server-function result injection
+  (GHSA-qx66-fv34-fjm8) by upgrading React Start, server-core, and Router
+  ([AP-481](https://linear.app/zaks-io/issue/AP-481)).
+- Updated eligible dependency advisories without waivers
+  ([AP-484](https://linear.app/zaks-io/issue/AP-484)), and verified the pinned Lighthouse chain before
+  disposing of its Zod 3 advisory ([AP-485](https://linear.app/zaks-io/issue/AP-485)).
+- Production deployed
+  [`aeac09bc`](https://github.com/zaks-io/agent-paste/commit/aeac09bce110287f296196709a31bfcb4d8d4823) on
+  2026-10-31 by
+  [Deploy Production 41225973050](https://github.com/zaks-io/agent-paste/actions/runs/41225973050) after
+  [CI 41225850348](https://github.com/zaks-io/agent-paste/actions/runs/41225850348).
+  [Security 41225850244](https://github.com/zaks-io/agent-paste/actions/runs/41225850244) failed for the same SHA
+  on follow-redirects, glob, and minimatch advisories.
+- Remediated those advisories ([AP-486](https://linear.app/zaks-io/issue/AP-486)) and fixed Snyk workspace
+  target resolution ([AP-487](https://linear.app/zaks-io/issue/AP-487)) in [#685](https://github.com/zaks-io/agent-paste/pull/685). Repeated
+  picomatch extglobs are rejected because that advisory has no fixed release.
+  See [security follow-ups](../security-todo.md).
+
+## 2026-10-07
+
+### Feedback capture and CLI 0.2.7
+
+- [PR #678](https://github.com/zaks-io/agent-paste/pull/678) deployed commit
+  [`2503d40d`](https://github.com/zaks-io/agent-paste/commit/2503d40dd780072a13671c8224e42ee1136d069d):
+  [CI 37549543422](https://github.com/zaks-io/agent-paste/actions/runs/37549543422),
+  [Security 37549543398](https://github.com/zaks-io/agent-paste/actions/runs/37549543398), and
+  [Deploy Production 37549708232](https://github.com/zaks-io/agent-paste/actions/runs/37549708232) all succeeded
+  for that SHA. Sentry and the
+  [Linear production release](https://linear.app/zaks-io/pipeline/agent-paste/release/2503d40-613796ad9718)
+  independently report the same full deployed SHA.
+- Workspace-owned feedback capture is deployed through the API, CLI, and MCP.
+  Production API submission, durable idempotent replay, authentication and
+  malformed-input rejection passed. CLI argument, stdin, and downloaded-binary
+  submissions passed. Authenticated local MCP OAuth and service-binding smoke
+  passed; production MCP health and authentication discovery passed.
+  Authenticated production MCP feedback has not been exercised because its user
+  OAuth smoke credential is unavailable.
+- Email notification and operator feedback UI remain separate planned work in
+  [AP-354](https://linear.app/zaks-io/issue/AP-354) and [AP-355](https://linear.app/zaks-io/issue/AP-355).
+
+## 2026-10-06
+
+### Dependency advisories and request array bounds (AP-457)
+
+- The [daily Security run 37488914427](https://github.com/zaks-io/agent-paste/actions/runs/37488914427) failed on
+  newer dependency advisories. [AP-457](https://linear.app/zaks-io/issue/AP-457) updated seroval,
+  shell-quote, smol-toml, source-map-js, and sharp to fixed versions and patched
+  Zod to enforce request array bounds before element validation. See
+  [security follow-ups](../security-todo.md) for the mitigation and scanner
+  policy.
+- Deploy Preview now fails when its migration URL is missing instead of
+  deploying Workers against an unmigrated schema ([#662](https://github.com/zaks-io/agent-paste/pull/662)).
+
 ## 2026-10-05
 
 ### CLI API key authentication guidance
@@ -13,6 +107,28 @@ use `git log` for commit-level detail.
   `schema_version: "2"` and authentication selection are preserved.
 - Regression tests and the local CLI publish smoke cover API key authentication
   without interactive login.
+- The authentication documentation deployment ran
+  [Deploy Production 37268811823](https://github.com/zaks-io/agent-paste/actions/runs/37268811823) for
+  [`d361ac72`](https://github.com/zaks-io/agent-paste/commit/d361ac72f0f38d5da038eac1139f2cd3b7df8d74). Its
+  release evidence is tracked in
+  [AP-455](https://linear.app/zaks-io/issue/AP-455/fixcli-align-api-key-authentication-and-public-docs).
+- AP-456 shipped in
+  [`34a38450`](https://github.com/zaks-io/agent-paste/commit/34a3845068cf02328e3704cb662b385369e07a6e).
+  [CI 37338914666](https://github.com/zaks-io/agent-paste/actions/runs/37338914666),
+  [Security 37338914222](https://github.com/zaks-io/agent-paste/actions/runs/37338914222), and
+  [Deploy Production 37339167590](https://github.com/zaks-io/agent-paste/actions/runs/37339167590) all succeeded
+  for that commit. Its verified braces parser patch remains in use.
+
+## 2026-10-01
+
+### CLI 0.2.5 production deploy
+
+- Production deployed
+  [`9b76e3e1`](https://github.com/zaks-io/agent-paste/commit/9b76e3e1a0de1418f33f932f3064467dfb1ce1ba):
+  [CI 36937939352](https://github.com/zaks-io/agent-paste/actions/runs/36937939352),
+  [Security 36937939392](https://github.com/zaks-io/agent-paste/actions/runs/36937939392), and
+  [Deploy Production 36938087486](https://github.com/zaks-io/agent-paste/actions/runs/36938087486) all succeeded
+  for it.
 
 ## 2026-09-03
 
@@ -27,6 +143,11 @@ use `git log` for commit-level detail.
   releases so the blocking repository security attestation can return green.
 - Removed the leftover draft instruction from the published CLI v0.2.0 release
   notes.
+- The one-URL architecture went live:
+  [Deploy Production 33800556155](https://github.com/zaks-io/agent-paste/actions/runs/33800556155) deployed
+  [`c9f0b7c0`](https://github.com/zaks-io/agent-paste/commit/c9f0b7c0f6d14a737ad0eb34e16e47f6be0f7fb3) after
+  [CI 33800305581](https://github.com/zaks-io/agent-paste/actions/runs/33800305581) and
+  [Security 33800305564](https://github.com/zaks-io/agent-paste/actions/runs/33800305564) passed for that commit.
 
 ## 2026-07-17
 

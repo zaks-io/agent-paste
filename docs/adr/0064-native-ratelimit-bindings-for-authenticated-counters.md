@@ -53,7 +53,7 @@ Refines [ADR 0039](./0039-authenticated-rate-limits-under-usage-policy.md). Both
 - A missing binding or thrown binding call also denies the guarded request. The
   public error remains the matching rate-limit code so clients back off; the
   Worker logs the binding failure for operators.
-- The idempotency cache hit path from [ADR 0022](./0022-idempotency-keys-on-mutating-endpoints.md) resolves before either `limit()` call so replays do not consume budget. Already required by ADR 0039.
+- The idempotency cache hit path from [ADR 0022](./0022-idempotent-agent-facing-mutations.md) resolves before either `limit()` call so replays do not consume budget. Already required by ADR 0039.
 - A breach is operational telemetry per ADR 0039, written to the structured-log surface from [ADR 0011](./0011-cloudflare-first-observability.md). It is not an **Audit Event**.
 
 ### Trade-offs accepted

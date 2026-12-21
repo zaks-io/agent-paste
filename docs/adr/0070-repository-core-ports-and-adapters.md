@@ -98,7 +98,7 @@ intended behavior changes; everything else is behavior-preserving.
 - `packages/commands` and `packages/db/src/postgres/executor.ts` are untouched. The Postgres
   adapter consumes `runCommand`, `peekIdempotentReplay`, and the executor exactly as before.
 - Postgres RLS scoping ([ADR 0044](./0044-workspace-isolation-via-postgres-rls.md)) and durable
-  command sequencing ([ADR 0022](./0022-idempotent-mutations.md), [ADR 0035](./0035-runcommand-sequencing-and-idempotency-records.md))
+  command sequencing ([ADR 0022](./0022-idempotent-agent-facing-mutations.md), [ADR 0035](./0035-runcommand-sequencing-and-idempotency-records.md))
   are preserved. The adapters route through the same primitives.
 - The public error-envelope boundary ([ADR 0036](./0036-error-envelope-and-generic-404-boundary.md)).
   Cross-workspace reads still fail closed as `not_found`; the single binding check still returns 503.
