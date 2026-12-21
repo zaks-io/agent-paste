@@ -1,0 +1,56 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 2,
+  "automerge": false,
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchDepTypes": ["pnpm.overrides", "overrides"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["zod", "lighthouse", "puppeteer-core", "picomatch", "braces", "diff", "pnpm"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["vitest", "@vitest/**"],
+      "groupName": "Vitest"
+    },
+    {
+      "matchPackageNames": ["@stryker-mutator/**"],
+      "groupName": "Stryker"
+    },
+    {
+      "matchPackageNames": ["@openclaw/fs-safe*"],
+      "groupName": "CLI native packages",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchPackageNames": ["lefthook", "lefthook-*"],
+      "groupName": "Lefthook"
+    },
+    {
+      "matchPackageNames": ["@cloudflare/workerd-*", "wrangler", "@cloudflare/vite-plugin", "miniflare"],
+      "groupName": "Cloudflare runtime",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "dependencyDashboardApproval": true
+    }
+  ],
+  "statusCheckWhen": {
+    "artifactError": "always"
+  },
+  "vulnerabilityAlerts": {
+    "enabled": true
+  }
+}
