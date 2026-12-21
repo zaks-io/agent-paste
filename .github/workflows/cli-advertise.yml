@@ -37,7 +37,7 @@ jobs:
     # to backfill a published release if the idempotent npm/KV advertise step
     # needs to be rerun.
     if: startsWith(github.event.release.tag_name || inputs.release_tag, 'cli-v')
-    runs-on: ubuntu-24.04 # npm trusted publishing must stay on GitHub-hosted runners; Blacksmith/self-hosted is unsupported.
+    runs-on: ubuntu-24.04 # Keep npm trusted publishing on a GitHub-hosted runner.
     timeout-minutes: 10
     permissions:
       contents: read
@@ -73,7 +73,7 @@ jobs:
             for (let index = 0; index < minimum.length; index += 1) {
               if ((actual[index] ?? 0) > minimum[index]) process.exit(0);
               if ((actual[index] ?? 0) < minimum[index]) {
-                console.error(`npm ${actual.join(".")} is below required ${minimum.join(".")}`);
+                console.error("npm", actual.join("."), "is below required", minimum.join("."));
                 process.exit(1);
               }
             }
