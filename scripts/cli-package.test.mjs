@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 
 it("packs only the executable and package documentation, and runs the built CLI", () => {
   const cwd = fileURLToPath(new URL("../apps/cli/", import.meta.url));
-  execFileSync(process.execPath, ["build.mjs"], { cwd, stdio: "pipe" });
+  execFileSync(process.execPath, ["scripts/prepublish-guard.mjs"], { cwd, stdio: "pipe" });
   const [manifest] = JSON.parse(
     execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], { cwd, encoding: "utf8" }),
   );

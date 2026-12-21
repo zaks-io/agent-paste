@@ -31,8 +31,7 @@
     {
       "matchPackageNames": ["@openclaw/fs-safe*"],
       "groupName": "CLI native packages",
-      "dependencyDashboardApproval": true,
-      "minimumGroupSize": 11
+      "dependencyDashboardApproval": true
     },
     {
       "matchPackageNames": ["lefthook", "lefthook-*"],
@@ -42,10 +41,6 @@
       "matchPackageNames": ["@cloudflare/workerd-*", "wrangler", "@cloudflare/vite-plugin", "miniflare"],
       "groupName": "Cloudflare runtime",
       "dependencyDashboardApproval": true
-    },
-    {
-      "matchManagers": ["nvm", "nodenv"],
-      "groupName": "Node version"
     },
     {
       "matchManagers": ["github-actions"],
