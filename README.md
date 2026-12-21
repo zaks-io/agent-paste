@@ -143,9 +143,9 @@ from accounts, credentials, and other tenants.
   the only credential a viewer needs. Uploaded content never runs on the
   dashboard or API origins, and framing is always denied.
 - **A content server without a database.** The `content` Worker resolves the
-  host through a signed capability manifest in R2, verifies its content token,
-  checks the takedown denylist, and decrypts the bytes. It has no database
-  binding and no user sessions.
+  host through a capability manifest in R2, verifies the signed content token
+  the manifest holds, checks the takedown denylist, and decrypts the bytes. It
+  has no database binding and no user sessions.
 - **Encrypted, tenant-isolated storage.** Artifact bytes are encrypted with
   AES-256-GCM under a per-Workspace key before they reach R2. Every Postgres
   table enforces row-level security, and the Workers connect through a role
@@ -155,8 +155,9 @@ from accounts, credentials, and other tenants.
   are reused by content hash, and edited files can be sent as verified diffs.
 - **Contracts drive the routes.** Zod schemas in `packages/contracts` generate
   the OpenAPI documents and register each route with its scopes, rate-limit
-  class, and idempotency rules. Each state change commits with its audit event
-  and idempotency record.
+  class, and idempotency rules. Publish mutations take an idempotency key, so a
+  retried call replays its first result, and durable business writes commit
+  together with their audit event.
 
 The [architecture spec](./docs/specs/architecture.md) maps the trust boundaries
 and request flows. The [ADR log](./docs/adr/README.md) records the decisions

@@ -11,7 +11,7 @@ system reached that behavior.
 
 ## Current Release
 
-Production runs commit
+The last complete production deployment is commit
 [`72abb5d1`](https://github.com/zaks-io/agent-paste/commit/72abb5d12d3759cdef13c9e51e922b27108501f2),
 deployed on 2026-12-18 by
 [Deploy Production 50390927517](https://github.com/zaks-io/agent-paste/actions/runs/50390927517)
@@ -24,10 +24,10 @@ The two later `main` commits,
 [`7b589ed4`](https://github.com/zaks-io/agent-paste/commit/7b589ed478529008fd5567bf291eb5ceed34dfe5)
 and [`74a943c3`](https://github.com/zaks-io/agent-paste/commit/74a943c3551541c3f15d837be2e5c18c742faa76),
 change only CI runners and Renovate configuration. CI and Security passed for
-both. Deploy Production failed for both on the new GitHub-hosted runner: the
-`content` Worker deployed, then its routing readiness probe received HTTP 403,
-so the remaining Workers were not redeployed. Neither commit changes `apps/` or
-`packages/`, so production behavior matches `main`.
+both. Deploy Production failed for both on the new GitHub-hosted runner: each
+redeployed the `content` Worker, then its routing readiness probe received HTTP
+403, so the remaining Workers still run the `72abb5d1` build. Neither commit
+changes `apps/` or `packages/`, so production behavior matches `main`.
 [AP-508](https://linear.app/zaks-io/issue/AP-508) tracks the probe failure.
 
 Production readiness is commit-scoped: only call a release ready when CI,
