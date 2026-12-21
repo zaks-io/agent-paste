@@ -2,10 +2,8 @@
 
 Project start: 2026-05-18.
 
-Last updated: 2026-11-01 for current deployment and security remediation status.
-The feedback and CLI publication evidence below remains dated 2026-10-07.
-The deployed one-URL architecture status below was recorded on 2026-09-03. See [changelog.md](./status/changelog.md) for older shipped
-work.
+Last updated: 2026-12-21. Earlier releases and their verification evidence are
+in the [changelog](./status/changelog.md).
 
 This is the status entrypoint after `AGENTS.md`. Current behavior is specified
 in [`docs/specs/`](../specs/README.md); ADRs and the older ledgers record why the
@@ -13,93 +11,43 @@ system reached that behavior.
 
 ## Current Release
 
-The latest verified production deployment is
-[`aeac09bc`](https://github.com/zaks-io/agent-paste/commit/aeac09bce110287f296196709a31bfcb4d8d4823),
-deployed on 2026-10-31 by
-[Deploy Production 41225973050](https://github.com/zaks-io/agent-paste/actions/runs/41225973050)
-after [CI 41225850348](https://github.com/zaks-io/agent-paste/actions/runs/41225850348).
-[Security 41225850244](https://github.com/zaks-io/agent-paste/actions/runs/41225850244)
-failed for the same SHA on follow-redirects, glob, and minimatch advisories.
-The Lighthouse Zod isolation verification passed. Deployment success does not
-establish a green security attestation.
+The last complete production deployment is commit
+[`72abb5d1`](https://github.com/zaks-io/agent-paste/commit/72abb5d12d3759cdef13c9e51e922b27108501f2),
+deployed on 2026-12-18 by
+[Deploy Production 50390927517](https://github.com/zaks-io/agent-paste/actions/runs/50390927517)
+after [CI 50390601744](https://github.com/zaks-io/agent-paste/actions/runs/50390601744)
+and [Security 50390601840](https://github.com/zaks-io/agent-paste/actions/runs/50390601840)
+passed for the same SHA. Scheduled Security runs passed again on 2026-12-19 and
+2026-12-20.
 
-The current next step is to complete
-[AP-486](https://linear.app/zaks-io/issue/AP-486) dependency remediation and
-[AP-487](https://linear.app/zaks-io/issue/AP-487) Snyk workspace parsing, then
-verify both hosted Security jobs on the remediation branch. The repaired Snyk
-parser also exposes a picomatch advisory with no fixed release. See
-[security follow-ups](./security-todo.md). These fixes are not yet deployed;
-merging them can trigger production deployment and requires explicit approval.
+The two later `main` commits,
+[`7b589ed4`](https://github.com/zaks-io/agent-paste/commit/7b589ed478529008fd5567bf291eb5ceed34dfe5)
+and [`74a943c3`](https://github.com/zaks-io/agent-paste/commit/74a943c3551541c3f15d837be2e5c18c742faa76),
+change only CI runners and Renovate configuration. CI and Security passed for
+both. Deploy Production failed for both on the new GitHub-hosted runner: each
+redeployed the `content` Worker, then its routing readiness probe received HTTP
+403, so the remaining Workers still run the `72abb5d1` build. Neither commit
+changes `apps/` or `packages/`, so production behavior matches `main`.
+[AP-508](https://linear.app/zaks-io/issue/AP-508) tracks the probe failure.
 
-The current release removes the app-hosted viewer and makes every successful
-publish return one top-level Artifact URL:
+Production readiness is commit-scoped: only call a release ready when CI,
+Security, and Deploy Production all succeed for the same head SHA. Independent
+latest runs are not proof. The production workflow requires successful CI for
+automatic deploys and runs `pnpm verify` on manual dispatch. The full repository
+security attestation runs separately on `main` and daily; it does not block
+production deploys, so report the two results separately. CLI release still
+requires that attestation.
 
-```text
-Production: https://{capability-id}.agent-paste.link/
-Preview:    https://{capability-id}-preview.agent-paste.link/
-```
+## Next Step
 
-The Content Worker serves the Artifact directly on that host. The app does not
-proxy, wrap, redirect, or iframe uploaded content. Revisions keep the same URL
-and show their newest HTML on refresh. Static assets reuse a private browser
-cache for up to one hour, capped by signed expiry; a hard refresh revalidates
-assets immediately.
+1. Restore production deploys on GitHub-hosted runners
+   ([AP-508](https://linear.app/zaks-io/issue/AP-508)). Until then, a `main`
+   commit that changes runtime code deploys only `content`.
+2. Complete production signing-key rotation
+   ([AP-493](https://linear.app/zaks-io/issue/AP-493),
+   [PR #690](https://github.com/zaks-io/agent-paste/pull/690)).
 
-The one-URL architecture is live: [Deploy Production run 33800556155](https://github.com/zaks-io/agent-paste/actions/runs/33800556155)
-deployed commit [`c9f0b7c0`](https://github.com/zaks-io/agent-paste/commit/c9f0b7c0f6d14a737ad0eb34e16e47f6be0f7fb3)
-after [CI run 33800305581](https://github.com/zaks-io/agent-paste/actions/runs/33800305581)
-and [Security run 33800305564](https://github.com/zaks-io/agent-paste/actions/runs/33800305564)
-passed for that same commit. Production readiness is commit-scoped: only call
-a release ready when CI, Security, and Deploy Production all succeed for the
-same head SHA. Independent latest runs are not proof.
-
-On 2026-10-01, production deployed commit [`9b76e3e1`](https://github.com/zaks-io/agent-paste/commit/9b76e3e1a0de1418f33f932f3064467dfb1ce1ba):
-[CI run 36937939352](https://github.com/zaks-io/agent-paste/actions/runs/36937939352),
-[Security run 36937939392](https://github.com/zaks-io/agent-paste/actions/runs/36937939392),
-and [Deploy Production run 36938087486](https://github.com/zaks-io/agent-paste/actions/runs/36938087486)
-all succeeded for it on 2026-10-01.
-
-The 2026-10-05 authentication documentation deployment ran
-[Deploy Production 37268811823](https://github.com/zaks-io/agent-paste/actions/runs/37268811823)
-for [`d361ac72`](https://github.com/zaks-io/agent-paste/commit/d361ac72f0f38d5da038eac1139f2cd3b7df8d74).
-That release's evidence is tracked in [AP-455](https://linear.app/zaks-io/issue/AP-455/fixcli-align-api-key-authentication-and-public-docs).
-
-The current production workflow requires successful CI for automatic deploys
-and runs `pnpm verify` on manual dispatch. The full repository security
-attestation runs separately on `main` and daily; it does not block production
-deploys. CLI release still requires that attestation. A production deploy can
-therefore succeed while `Security` fails; report those results separately.
-AP-456 shipped in [`34a38450`](https://github.com/zaks-io/agent-paste/commit/34a3845068cf02328e3704cb662b385369e07a6e).
-[CI 37338914666](https://github.com/zaks-io/agent-paste/actions/runs/37338914666),
-[Security 37338914222](https://github.com/zaks-io/agent-paste/actions/runs/37338914222),
-and [Deploy Production 37339167590](https://github.com/zaks-io/agent-paste/actions/runs/37339167590)
-all succeeded for that commit. Its verified braces parser patch remains in use.
-
-The 2026-10-06 [daily Security run 37488914427](https://github.com/zaks-io/agent-paste/actions/runs/37488914427)
-failed on newer dependency advisories. [AP-457](https://linear.app/zaks-io/issue/AP-457)
-updates seroval, shell-quote, smol-toml, source-map-js, and sharp to fixed
-versions and patches Zod to enforce request array bounds before element
-validation. See [security follow-ups](./security-todo.md) for the mitigation and
-scanner policy.
-
-On 2026-10-07, [PR #678](https://github.com/zaks-io/agent-paste/pull/678)
-deployed commit [`2503d40d`](https://github.com/zaks-io/agent-paste/commit/2503d40dd780072a13671c8224e42ee1136d069d):
-[CI 37549543422](https://github.com/zaks-io/agent-paste/actions/runs/37549543422),
-[Security 37549543398](https://github.com/zaks-io/agent-paste/actions/runs/37549543398),
-and [Deploy Production 37549708232](https://github.com/zaks-io/agent-paste/actions/runs/37549708232)
-all succeeded for that SHA. Sentry and the
-[Linear production release](https://linear.app/zaks-io/pipeline/agent-paste/release/2503d40-613796ad9718)
-independently report the same full deployed SHA.
-
-Workspace-owned feedback capture is deployed through the API, CLI, and MCP.
-Production API submission, durable idempotent replay, authentication and malformed-input
-rejection passed. CLI argument, stdin, and downloaded-binary submissions passed.
-Authenticated local MCP OAuth and service-binding smoke passed; production MCP
-health and authentication discovery passed. Authenticated production MCP feedback
-has not been exercised because its user OAuth smoke credential is unavailable.
-Email notification and operator feedback UI remain separate planned work in
-[AP-354](https://linear.app/zaks-io/issue/AP-354) and
-[AP-355](https://linear.app/zaks-io/issue/AP-355).
+Both change production behavior and require explicit approval before merging.
 
 ## CLI releases
 
@@ -160,6 +108,19 @@ handling, and what to do when authentication is unavailable.
 
 The shipped feature list is [`features.md`](../specs/features.md). This section
 summarizes runtime boundaries only.
+
+Every successful publish returns one top-level Artifact URL:
+
+```text
+Production: https://{capability-id}.agent-paste.link/
+Preview:    https://{capability-id}-preview.agent-paste.link/
+```
+
+The Content Worker serves the Artifact directly on that host. The app does not
+proxy, wrap, redirect, or iframe uploaded content. Revisions keep the same URL
+and show their newest HTML on refresh. Static assets reuse a private browser
+cache for up to one hour, capped by signed expiry; a hard refresh revalidates
+assets immediately.
 
 - **CLI:** `agent-paste publish <path>` is the primary agent workflow. It
   returns `artifact_id`, `revision_id`, `title`, `url`, and `expires_at`.

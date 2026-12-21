@@ -8,7 +8,7 @@ The repo-local `ADMIN_TOKEN` `/admin/*` API and `agent-paste admin ...` CLI were
 - **Platform Lockdown:** `GET`/`POST /v1/web/admin/lockdowns` and `DELETE /v1/web/admin/lockdowns/{scope}/{target_id}` cover reversible artifact/workspace takedown.
 - **Operator events:** `GET /v1/web/admin/events` supports cross-workspace operator event browsing for audit and abuse triage.
 - **Billing override:** `POST /v1/web/admin/workspaces/{workspace_id}/plan` sets or clears the operator plan override.
-- **Members:** WorkOS AuthKit provisioning, dashboard key lifecycle (`/v1/web/keys`), and `agent-paste login` for CLI keys. See [ADR 0068](../adr/0068-workos-authkit-for-web-and-cli.md).
+- **Members:** WorkOS AuthKit provisioning, dashboard key lifecycle (`/v1/web/keys`), and `agent-paste login` for CLI keys. See [ADR 0068](../adr/0068-workos-authkit-for-web-app-auth.md).
 - **Scheduled cleanup:** the API Worker cron uses a system actor; it does not require a bearer admin token.
 
 ## Non-production smoke harness
