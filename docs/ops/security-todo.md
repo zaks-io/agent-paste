@@ -11,6 +11,28 @@ not run or wait for this whole-repository bundle; see
 `.github/workflows/deploy-production.yml`. PR CI intentionally
 stays fast and does not run the full bundle.
 
+## Dependency updates
+
+The hosted Renovate app reads [renovate.json](../../renovate.json) on the
+default branch. It opens up to two routine PRs at once, waits seven days for
+new releases, and leaves merging to reviewers. Use the Dependency Dashboard
+to approve major updates, overrides, and packages that need coordinated
+changes. Keep the CLI native group size aligned with the loader and its ten
+platform packages in [the CLI manifest](../../apps/cli/package.json).
+
+Renovate opens PRs immediately once eligible because CI runs on pull requests.
+Check `renovate/artifacts` for lockfile errors and `Validate` for the frozen
+install. Fix the cause before asking Renovate to rebase. Check CI and CodeRabbit
+on the first bot PR. The eval runner's custom npm filenames need separate
+coverage (AP-507).
+
+Keep GitHub's dependency graph and Dependabot alerts enabled. Give the app
+read access to alerts so [security fixes](https://docs.renovatebot.com/configuration-options/#vulnerabilityalerts)
+can bypass the routine PR limit. The pnpm age and trust policies still apply.
+Enable [Dependabot notifications](https://docs.github.com/en/code-security/dependabot/dependabot-alerts/configuring-notifications-for-dependabot-alerts)
+on GitHub and by email for high and critical alerts. Triage those immediately,
+including advisories without a fix or with a blocked lockfile update.
+
 ## pnpm audit report contract (AP-413)
 
 Use the repository-pinned pnpm 10.34.5. It returns an `advisories` object from
@@ -521,8 +543,8 @@ filed off an external credibility review.
       Dependabot alerts. Done with the public flip (2026-06-08): the repo is
       public, CodeQL runs via GitHub default setup (SARIF in code scanning),
       secret scanning + push protection are on, and Dependabot alerts are on.
-      Dependabot version **updates** stay off by design — dependency bumps come
-      through the scheduled review agent, not Dependabot PRs.
+      Leave Dependabot version updates off. [Renovate](#dependency-updates)
+      opens dependency PRs.
 - [ ] Swap the advisory SARIF **artifact** uploads (Trivy, Semgrep) for
       `github/codeql-action/upload-sarif`, and add `security-events: write` to the
       relevant job's `permissions`. Keep the top-level default at `contents: read`.

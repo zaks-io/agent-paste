@@ -16,7 +16,6 @@ reviews:
       - "!do-not-review"
     ignore_usernames:
       - "dependabot[bot]"
-      - "renovate[bot]"
       - "github-actions[bot]"
       - "release-bot"
     description_keyword: ""
