@@ -9,5 +9,4 @@ export type McpToolDeps = {
 };
 
 export type McpToolResult =
-  | { ok: true; result: unknown }
-  | { ok: false; error: ReturnType<typeof mapMcpProtocolError> };
+  { ok: true; result: unknown } | { ok: false; error: ReturnType<typeof mapMcpProtocolError> };

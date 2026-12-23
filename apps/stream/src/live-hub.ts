@@ -19,8 +19,7 @@ export type LiveConnection = {
 };
 
 export type ConnectResult =
-  | { ok: true; connection: LiveConnection }
-  | { ok: false; code: typeof LIVE_UPDATE_AT_CAP_CODE };
+  { ok: true; connection: LiveConnection } | { ok: false; code: typeof LIVE_UPDATE_AT_CAP_CODE };
 
 export class ArtifactLiveHub {
   #connections = new Map<string, LiveConnection>();

@@ -20,8 +20,7 @@ export type WriteAllowanceStatus = {
 };
 
 export type WriteAllowanceConsumeResult =
-  | ({ allowed: true } & WriteAllowanceStatus)
-  | ({ allowed: false } & WriteAllowanceStatus);
+  ({ allowed: true } & WriteAllowanceStatus) | ({ allowed: false } & WriteAllowanceStatus);
 
 const STORAGE_KEY = "daily_new_artifacts";
 

@@ -124,8 +124,7 @@ async function callWhoami(deps: McpToolDeps): Promise<McpToolResult> {
 }
 
 type ResolvedScopes =
-  | { ok: true; scopes: readonly McpScope[] }
-  | { ok: false; error: ReturnType<typeof mapMcpProtocolError> };
+  { ok: true; scopes: readonly McpScope[] } | { ok: false; error: ReturnType<typeof mapMcpProtocolError> };
 
 /** Pre-flight scope source (ADR 0079): the member's granted scopes come from api, not the token. */
 async function resolveGrantedScopes(deps: McpToolDeps): Promise<ResolvedScopes> {
