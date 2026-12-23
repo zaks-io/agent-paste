@@ -28,7 +28,7 @@
     "typescript": "catalog:",
     "vite": "^8.4.0",
     "vitest": "catalog:",
-    "wrangler": "^4.169.1"
+    "wrangler": "4.169.1"
   },
   "dependencies": {
     "@agent-paste/auth-md": "workspace:*",

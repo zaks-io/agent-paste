@@ -1,56 +1,71 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["github>zaks-io/.github//presets/renovate/v1/automerge#b0ec436bd3b7bd1db09e5ebdb15fbbb52b388bbe"],
+  "automergeSchedule": ["* 8-16 * * 1-4"],
   "minimumReleaseAge": "7 days",
-  "prConcurrentLimit": 2,
-  "automerge": false,
-  "dependencyDashboard": {
-    "enabled": true
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": "7 days"
   },
   "packageRules": [
     {
-      "matchUpdateTypes": ["major"],
+      "description": "Hold login and auth packages for manual review.",
+      "matchPackageNames": [
+        "@workos-inc/node",
+        "@workos/authkit-session",
+        "@workos/authkit-tanstack-react-start",
+        "jose",
+        "iron-webcrypto"
+      ],
+      "groupName": null,
+      "automerge": false,
       "dependencyDashboardApproval": true
     },
     {
-      "matchDepTypes": ["pnpm.overrides", "overrides"],
+      "description": "Hold database packages for manual review.",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "postgres", "@electric-sql/pglite", "@drizzle-team/brocli"],
+      "groupName": null,
+      "automerge": false,
       "dependencyDashboardApproval": true
     },
     {
-      "matchPackageNames": ["zod", "lighthouse", "puppeteer-core", "picomatch", "braces", "diff", "pnpm"],
+      "description": "Hold patched or security-verifier-pinned packages for manual review.",
+      "matchPackageNames": [
+        "zod",
+        "lighthouse",
+        "puppeteer-core",
+        "picomatch",
+        "braces",
+        "diff",
+        "@tanstack/react-start",
+        "@tanstack/react-router"
+      ],
+      "groupName": null,
+      "automerge": false,
       "dependencyDashboardApproval": true
     },
     {
-      "matchPackageNames": ["vitest", "@vitest/**"],
-      "groupName": "Vitest"
-    },
-    {
-      "matchPackageNames": ["@stryker-mutator/**"],
-      "groupName": "Stryker"
-    },
-    {
+      "description": "Group coordinated CLI native packages and hold for platform verification.",
       "matchPackageNames": ["@openclaw/fs-safe*"],
       "groupName": "CLI native packages",
+      "automerge": false,
       "dependencyDashboardApproval": true
     },
     {
-      "matchPackageNames": ["lefthook", "lefthook-*"],
-      "groupName": "Lefthook"
-    },
-    {
+      "description": "Group Cloudflare runtime packages and hold for manual review.",
       "matchPackageNames": ["@cloudflare/workerd-*", "wrangler", "@cloudflare/vite-plugin", "miniflare"],
       "groupName": "Cloudflare runtime",
+      "automerge": false,
       "dependencyDashboardApproval": true
     },
     {
-      "matchManagers": ["github-actions"],
-      "dependencyDashboardApproval": true
+      "description": "Hold packages declared with different ranges or locked at multiple versions across workspace members.",
+      "matchPackageNames": ["@opentelemetry/api", "yaml"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "dependencies to review",
+      "automerge": false
     }
   ],
   "statusCheckWhen": {
     "artifactError": "always"
-  },
-  "vulnerabilityAlerts": {
-    "enabled": true
   }
 }
