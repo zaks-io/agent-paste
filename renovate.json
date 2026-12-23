@@ -6,6 +6,9 @@
   "vulnerabilityAlerts": {
     "minimumReleaseAge": "7 days"
   },
+  "lockFileMaintenance": {
+    "automerge": false
+  },
   "packageRules": [
     {
       "description": "Hold login and auth packages for manual review.",
@@ -15,7 +18,8 @@
         "@workos/authkit-tanstack-react-start",
         "jose",
         "iron-webcrypto",
-        "uint8array-extras"
+        "uint8array-extras",
+        "valibot"
       ],
       "groupName": null,
       "automerge": false,
@@ -31,7 +35,6 @@
     {
       "description": "Hold patched or security-verifier-pinned packages for manual review.",
       "matchPackageNames": [
-        "zod",
         "lighthouse",
         "puppeteer-core",
         "picomatch",
@@ -40,6 +43,22 @@
         "@tanstack/react-start",
         "@tanstack/react-router"
       ],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Group zod catalog and version-scoped pnpm override updates into one held PR.",
+      "matchPackageNames": ["zod"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "zod",
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Hold zod major updates for manual review.",
+      "matchPackageNames": ["zod"],
+      "matchUpdateTypes": ["major"],
       "groupName": null,
       "automerge": false,
       "dependencyDashboardApproval": true
