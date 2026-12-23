@@ -14,7 +14,8 @@
         "@workos/authkit-session",
         "@workos/authkit-tanstack-react-start",
         "jose",
-        "iron-webcrypto"
+        "iron-webcrypto",
+        "uint8array-extras"
       ],
       "groupName": null,
       "automerge": false,
@@ -63,6 +64,13 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dependencies to review",
       "automerge": false
+    },
+    {
+      "description": "Hold jscpd for manual review until upstream restores npm provenance on 4.x releases.",
+      "matchPackageNames": ["jscpd"],
+      "groupName": null,
+      "automerge": false,
+      "dependencyDashboardApproval": true
     }
   ],
   "statusCheckWhen": {
