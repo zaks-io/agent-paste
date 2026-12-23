@@ -1,10 +1,7 @@
 import { type SqlExecutor, withSqlQuerySource } from "@agent-paste/db";
 
 export type PurgeRecoveryEligibilityReason =
-  | "eligible"
-  | "row_missing"
-  | "not_deleted_or_expired"
-  | "missing_revision_id";
+  "eligible" | "row_missing" | "not_deleted_or_expired" | "missing_revision_id";
 
 export type PurgeRecoveryArtifactRow = {
   id: string;

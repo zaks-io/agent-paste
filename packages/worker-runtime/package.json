@@ -36,7 +36,7 @@
     "@agent-paste/contracts": "workspace:*",
     "@agent-paste/db": "workspace:*",
     "@agent-paste/tokens": "workspace:*",
-    "@sentry/cloudflare": "^11.21.0",
+    "@sentry/cloudflare": "^11.27.0",
     "hono": "^4.13.23"
   },
   "devDependencies": {

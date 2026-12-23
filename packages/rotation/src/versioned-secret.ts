@@ -2,10 +2,7 @@ import type { RotationStage } from "./playbook.js";
 
 /** Operator-facing rotation profile for ADR 0045 versioned Worker secrets. */
 export type VersionedSecretProfileId =
-  | "content-signing"
-  | "upload-signing"
-  | "api-key-pepper"
-  | "artifact-bytes-encryption";
+  "content-signing" | "upload-signing" | "api-key-pepper" | "artifact-bytes-encryption";
 
 export type VersionedSecretBinding = {
   app: string;

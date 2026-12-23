@@ -5,8 +5,7 @@ import { authorizeLiveUpdate } from "./authorize.js";
 export type { ApiServiceBinding };
 
 export type LiveConnectionAuth =
-  | { kind: "dashboard"; authorization: string }
-  | { kind: "access_link"; public_id: AccessLinkPublicId; blob: string };
+  { kind: "dashboard"; authorization: string } | { kind: "access_link"; public_id: AccessLinkPublicId; blob: string };
 
 function authorizeOptions(options: { streamInternalSecret?: string }) {
   return options.streamInternalSecret ? { streamInternalSecret: options.streamInternalSecret } : {};

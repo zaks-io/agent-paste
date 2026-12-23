@@ -17,9 +17,7 @@ export async function readWriteAllowanceRemaining(
 }
 
 export type WriteAllowanceOutcome =
-  | { ok: true }
-  | { ok: false; reason: "exceeded"; retryAfter: string }
-  | { ok: false; reason: "unavailable" };
+  { ok: true } | { ok: false; reason: "exceeded"; retryAfter: string } | { ok: false; reason: "unavailable" };
 
 export async function enforceNewArtifactWriteAllowance(
   binding: WriteAllowanceBinding | undefined,
