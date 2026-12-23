@@ -8,6 +8,8 @@ export const RETENTION_SWEEP_CAP = 500;
 export const MAINTENANCE_GC_SWEEP_CAP = 5000;
 /** Workspace content blob GC sweep cap. */
 export const CONTENT_BLOB_GC_SWEEP_CAP = 500;
+/** Two R2 calls per manifest plus listing must fit the hourly subrequest budget. */
+export const CONTENT_CAPABILITY_RESIGN_SWEEP_CAP = 4000;
 
 /** Platform audit retention for maintenance GC (days). */
 export const AUDIT_RETENTION_DAYS = 90;
