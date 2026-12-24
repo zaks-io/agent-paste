@@ -23,6 +23,8 @@
       ],
       "groupName": null,
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -30,6 +32,8 @@
       "matchPackageNames": ["drizzle-orm", "drizzle-kit", "postgres", "@electric-sql/pglite", "@drizzle-team/brocli"],
       "groupName": null,
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -45,6 +49,8 @@
       ],
       "groupName": null,
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -53,6 +59,8 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "zod",
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -68,6 +76,8 @@
       "matchPackageNames": ["@openclaw/fs-safe*"],
       "groupName": "CLI native packages",
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -75,6 +85,8 @@
       "matchPackageNames": ["@cloudflare/workerd-*", "wrangler", "@cloudflare/vite-plugin", "miniflare"],
       "groupName": "Cloudflare runtime",
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -82,6 +94,8 @@
       "matchPackageNames": ["/^@sentry\\//", "sentry"],
       "groupName": null,
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
@@ -89,13 +103,17 @@
       "matchPackageNames": ["@opentelemetry/api", "yaml"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dependencies to review",
-      "automerge": false
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3
     },
     {
       "description": "Hold jscpd for manual review until upstream restores npm provenance on 4.x releases.",
       "matchPackageNames": ["jscpd"],
       "groupName": null,
       "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     }
   ],
