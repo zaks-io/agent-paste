@@ -1,14 +1,7 @@
 export type WorkspacePlan = "free" | "pro";
 
 export type SubscriptionStatus =
-  | "active"
-  | "trialing"
-  | "past_due"
-  | "canceled"
-  | "unpaid"
-  | "incomplete"
-  | "incomplete_expired"
-  | "paused";
+  "active" | "trialing" | "past_due" | "canceled" | "unpaid" | "incomplete" | "incomplete_expired" | "paused";
 
 const PRO_STATUSES = new Set<SubscriptionStatus>(["active", "trialing", "past_due"]);
 

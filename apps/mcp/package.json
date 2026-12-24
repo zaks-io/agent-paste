@@ -32,7 +32,7 @@
     "@agent-paste/contracts": "workspace:*",
     "@agent-paste/revise-core": "workspace:*",
     "@agent-paste/worker-runtime": "workspace:*",
-    "@sentry/cloudflare": "11.21.0",
-    "hono": "^4.13.23"
+    "@sentry/cloudflare": "11.27.0",
+    "hono": "^4.13.27"
   }
 }

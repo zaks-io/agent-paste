@@ -27,8 +27,7 @@ type Schema<Output> = {
 };
 
 export type AgentPasteAuth =
-  | { type: "api_key"; apiKey: string }
-  | { type: "bearer"; getAccessToken: () => string | Promise<string> };
+  { type: "api_key"; apiKey: string } | { type: "bearer"; getAccessToken: () => string | Promise<string> };
 
 export type ApiClientOptions = {
   auth?: AgentPasteAuth;
