@@ -38,7 +38,7 @@
     "@agent-paste/worker-runtime": "workspace:*",
     "@agent-paste/write-allowance": "workspace:*",
     "@sentry/cloudflare": "^11.21.0",
-    "hono": "^4.13.23",
+    "hono": "^4.13.27",
     "jose": "^6.2.19"
   }
 }
