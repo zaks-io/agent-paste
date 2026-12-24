@@ -182,7 +182,8 @@ jobs:
             pnpm --filter "@agent-paste/$app" exec wrangler deploy \
               --config wrangler.jsonc --env production --dry-run --outdir "$outdir/$app"
           done
-          pnpm --filter "@agent-paste/web" exec wrangler deploy --dry-run --outdir "$outdir/web"
+          CLOUDFLARE_ENV=production pnpm --filter "@agent-paste/web" build
+          CLOUDFLARE_ENV=production pnpm --filter "@agent-paste/web" exec wrangler deploy --dry-run --outdir "$outdir/web"
 
       # Cross-Worker local harness smoke (in-memory MVP; no Docker/Postgres). Catches
       # regressions in publish/read/delete and ephemeral claim that unit tests miss.
