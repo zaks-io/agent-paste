@@ -7,6 +7,7 @@ import {
   contentRoutingProbeUrls,
   createSecretPlanner,
   deploymentPhases,
+  formatContentRoutingFailureResponse,
   formatForbiddenSecretsMessage,
   formatMissingProviderSecretsMessage,
   GENERATABLE,
@@ -18,6 +19,7 @@ import {
   TRANSIENT_32_BYTE_SECRETS,
   turboDeploy,
   turboDeployArgs,
+  verifyContentRouting,
 } from "./deploy.mjs";
 import { wranglerEnvVars } from "./lib/wrangler-env-vars.mjs";
 import { workerName } from "./wrangler-secrets.mjs";
@@ -238,6 +240,68 @@ describe("content routing readiness", () => {
       .mockResolvedValueOnce(new Response("ok", { status: 200 }))
       .mockResolvedValueOnce(new Response("not found", { status: 404 }));
     await expect(probeContentRouting(urls, generic404Fetch)).resolves.toMatchObject({ ready: false });
+  });
+
+  it("logs only cf-mitigated, server, and cf-ray headers when readiness verification fails", async () => {
+    const urls = contentRoutingProbeUrls("production");
+    const blockedFetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response("forbidden", {
+          status: 403,
+          headers: {
+            "cf-mitigated": "challenge",
+            server: "cloudflare",
+            "cf-ray": "ray-health-1",
+            "set-cookie": "session=secret-cookie",
+            "x-extra-header": "must-not-log",
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response("forbidden", {
+          status: 403,
+          headers: {
+            "cf-mitigated": "challenge",
+            server: "cloudflare",
+            "cf-ray": "ray-cap-2",
+            authorization: "Bearer should-not-log",
+          },
+        }),
+      );
+
+    const probeResult = await probeContentRouting(urls, blockedFetch);
+    expect(probeResult).toMatchObject({
+      ready: false,
+      healthStatus: 403,
+      healthHeaders: { "cf-mitigated": "challenge", server: "cloudflare", "cf-ray": "ray-health-1" },
+      capabilityStatus: 403,
+      capabilityCode: null,
+      capabilityHeaders: { "cf-mitigated": "challenge", server: "cloudflare", "cf-ray": "ray-cap-2" },
+    });
+
+    let caught;
+    try {
+      await verifyContentRouting("production", {
+        probeFn: async () => probeResult,
+        timeoutMs: 15,
+        retryIntervalMs: 5,
+      });
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(Error);
+    const message = caught.message;
+    expect(message).toContain("health=403 [cf-mitigated=challenge, server=cloudflare, cf-ray=ray-health-1]");
+    expect(message).toContain("capability=403/unknown [cf-mitigated=challenge, server=cloudflare, cf-ray=ray-cap-2]");
+    expect(message).not.toContain("set-cookie");
+    expect(message).not.toContain("secret-cookie");
+    expect(message).not.toContain("x-extra-header");
+    expect(message).not.toContain("must-not-log");
+    expect(message).not.toContain("authorization");
+    expect(message).not.toContain("should-not-log");
+
+    expect(formatContentRoutingFailureResponse(null)).toBe("transport_error");
   });
 });
 
