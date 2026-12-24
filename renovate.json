@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>zaks-io/.github//presets/renovate/v1/automerge#b0ec436bd3b7bd1db09e5ebdb15fbbb52b388bbe"],
+  "extends": ["github>zaks-io/.github//presets/renovate/v1/automerge#0a5a6ad1496b08ca691886e4b9f9a2550d49cd13"],
   "automergeSchedule": ["* 8-16 * * 1-4"],
   "minimumReleaseAge": "7 days",
   "vulnerabilityAlerts": {
@@ -74,6 +74,13 @@
       "description": "Group Cloudflare runtime packages and hold for manual review.",
       "matchPackageNames": ["@cloudflare/workerd-*", "wrangler", "@cloudflare/vite-plugin", "miniflare"],
       "groupName": "Cloudflare runtime",
+      "automerge": false,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Hold Sentry SDK and CLI packages for manual review because new releases can enable new data collection or run in deploy jobs.",
+      "matchPackageNames": ["/^@sentry\\//", "sentry"],
+      "groupName": null,
       "automerge": false,
       "dependencyDashboardApproval": true
     },

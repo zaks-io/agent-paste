@@ -37,7 +37,11 @@ catalogs:
 overrides:
   '@babel/core@<8': ^7.29.7
   '@cloudflare/vite-plugin>ws': ^8.23.0
+  '@daytona/analytics-api-client>axios': 1.22.0
+  '@daytona/api-client>axios': 1.22.0
+  '@daytona/sdk>axios': 1.22.0
   '@daytona/sdk>tar': ^8.0.2
+  '@daytona/toolbox-api-client>axios': 1.22.0
   '@drizzle-team/brocli': 0.10.2
   '@electric-sql/pglite': 0.6.1
   '@esbuild-kit/core-utils>esbuild': ^0.25.12
@@ -222,10 +226,10 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/browser':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       react:
         specifier: ^19.3.1
@@ -257,7 +261,7 @@ importers:
         version: 8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))
       wrangler:
         specifier: 4.169.1
         version: 4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2)
@@ -301,7 +305,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/write-allowance
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       hono:
         specifier: ^4.13.23
@@ -396,7 +400,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       hono:
         specifier: ^4.13.23
@@ -482,7 +486,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       fflate:
         specifier: 0.8.4
@@ -525,7 +529,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       hono:
         specifier: ^4.13.23
@@ -553,7 +557,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
     devDependencies:
       typescript:
@@ -590,7 +594,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       hono:
         specifier: ^4.13.23
@@ -618,10 +622,10 @@ importers:
         specifier: workspace:*
         version: link:../../packages/worker-runtime
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       '@sentry/tanstackstart-react':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(react@19.3.1)(rollup@4.60.4)
       '@tanstack/react-query':
         specifier: ^5.108.4
@@ -1019,7 +1023,7 @@ importers:
         specifier: workspace:*
         version: link:../tokens
       '@sentry/cloudflare':
-        specifier: ^11.21.0
+        specifier: 11.21.0
         version: 11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))
       hono:
         specifier: ^4.13.23
@@ -4084,8 +4088,8 @@ packages:
     resolution: {integrity: sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==}
     engines: {node: '>=4'}
 
-  axios@1.21.1:
-    resolution: {integrity: sha512-6eI5Q/Y4u/Um9dDlsRoq5pY2rxnUTv+L4PpLitnbk/i4jb3MxLZ5CsN5Ih3IysbeRYK4pR+P7qfMsOQl9fwwFQ==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   babel-dead-code-elimination@1.0.12:
     resolution: {integrity: sha512-GERT7L2TiYcYDtYk1IpD+ASAYXjKbLTDPhBtYj7X1NuRMDTMtAx9kyBenub1Ev41lo91OHCKdmP+egTDmfQ7Ig==}
@@ -5598,10 +5602,6 @@ packages:
   protobufjs@8.8.1:
     resolution: {integrity: sha512-d9e9179bjXSJdpJ3+R9fP8hzXsnKLyxTjHLG1dUzje8a27pPyXCe6PrcRtgx2rjoM3IZzHd2vAs+6J/BsO1k7Q==}
     engines: {node: '>=12.0.0'}
-
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
 
   pug-attrs@3.0.0:
     resolution: {integrity: sha512-azINV9dUtzPMFQktvTXciNAfAuVh/L/JCl0vtPCwvOA21uZrC08K/UnmrL+SXGEVc1FwzjW62+xw5S/uaLj6cA==}
@@ -7196,7 +7196,7 @@ snapshots:
       dotenv: 16.3.1
       undici: 7.30.5
     optionalDependencies:
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))
 
   '@colors/colors@1.5.0':
     optional: true
@@ -7207,14 +7207,14 @@ snapshots:
 
   '@daytona/analytics-api-client@0.234.3':
     dependencies:
-      axios: 1.21.1
+      axios: 1.22.0
     transitivePeerDependencies:
       - debug
       - supports-color
 
   '@daytona/api-client@0.234.3':
     dependencies:
-      axios: 1.21.1
+      axios: 1.22.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -7235,7 +7235,7 @@ snapshots:
       '@opentelemetry/sdk-node': 0.301.2(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
-      axios: 1.21.1
+      axios: 1.22.0
       busboy: 1.6.0
       expand-tilde: 2.0.2
       form-data: 4.0.6
@@ -7255,7 +7255,7 @@ snapshots:
 
   '@daytona/toolbox-api-client@0.234.3':
     dependencies:
-      axios: 1.21.1
+      axios: 1.22.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -8515,10 +8515,10 @@ snapshots:
 
   '@sentry/cloudflare@11.21.0(@cloudflare/workers-types@5.20261129.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))(wrangler@4.169.1(@cloudflare/workers-types@5.20261129.1)(@types/node@24.19.4)(vitest@5.1.2))':
     dependencies:
-      '@opentelemetry/api': 1.9.1
+      '@opentelemetry/api': 1.10.0
       '@sentry/conventions': 0.36.0
       '@sentry/core': 11.21.0
-      '@sentry/opentelemetry': 11.21.0(@opentelemetry/api@1.9.1)
+      '@sentry/opentelemetry': 11.21.0(@opentelemetry/api@1.10.0)
       '@sentry/server-utils': 11.21.0
       magic-string: 0.30.21
     optionalDependencies:
@@ -8593,12 +8593,6 @@ snapshots:
   '@sentry/opentelemetry@11.21.0(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@sentry/conventions': 0.36.0
-      '@sentry/core': 11.21.0
-
-  '@sentry/opentelemetry@11.21.0(@opentelemetry/api@1.9.1)':
-    dependencies:
-      '@opentelemetry/api': 1.9.1
       '@sentry/conventions': 0.36.0
       '@sentry/core': 11.21.0
 
@@ -9204,7 +9198,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))
+      vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.22.3)(yaml@2.9.1))
 
   '@vitest/istanbul-lib-coverage@2.1.1': {}
 
@@ -9360,12 +9354,11 @@ snapshots:
 
   axe-core@4.14.0: {}
 
-  axios@1.21.1:
+  axios@1.22.0:
     dependencies:
       follow-redirects: 1.16.2
       form-data: 4.0.6
       https-proxy-agent: 5.0.1
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -10849,8 +10842,6 @@ snapshots:
   protobufjs@8.8.1:
     dependencies:
       long: 5.3.2
-
-  proxy-from-env@2.1.0: {}
 
   pug-attrs@3.0.0:
     dependencies:
