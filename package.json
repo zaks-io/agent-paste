@@ -117,7 +117,11 @@
     "overrides": {
       "@babel/core@<8": "^7.29.7",
       "@cloudflare/vite-plugin>ws": "^8.23.0",
+      "@daytona/analytics-api-client>axios": "1.22.0",
+      "@daytona/api-client>axios": "1.22.0",
+      "@daytona/sdk>axios": "1.22.0",
       "@daytona/sdk>tar": "^8.0.2",
+      "@daytona/toolbox-api-client>axios": "1.22.0",
       "@esbuild-kit/core-utils>esbuild": "^0.25.12",
       "@opentelemetry/core@<3": "2.8.0",
       "@opentelemetry/exporter-trace-otlp-http@<0.300.0": "0.219.0",
