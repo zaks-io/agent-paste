@@ -14,13 +14,25 @@ stays fast and does not run the full bundle.
 ## Dependency updates
 
 The hosted Renovate app reads [renovate.json](../../renovate.json) on the
-default branch. It opens up to two routine PRs at once, waits seven days for
-new releases, and leaves merging to reviewers. Use the Dependency Dashboard
-to approve major updates, overrides, and packages that need coordinated
-changes. For a Node major, review both engine ranges, including support for
-published CLI installs. For `@openclaw/fs-safe`, check whether the release
-adds or removes platforms. Reconcile [the CLI manifest](../../apps/cli/package.json)
-with the loader's native packages. PR CI runs the same package guard as release.
+default branch (extending the pinned `zaks-io/.github` `automerge` preset).
+Eligible routine minor and patch updates are grouped into one PR on Tuesdays
+(with no concurrent PR cap for routine, security, or preset pin PRs, and up to
+three concurrent PRs for other non-routine updates), wait seven days for new
+releases, and automerge during the configured weekday window
+(`Mon-Thu 08:00-16:59 Pacific`) once required checks pass. Because merging to
+`main` runs CI and then starts `Deploy Production`, an automerged routine update
+can trigger a production deploy. Weekly Monday lockfile refreshes, preset pin
+updates, and held packages (login/auth, database, Sentry, Cloudflare runtime,
+CLI native, patched/verified security dependencies, `jscpd`, and split-range
+packages) never automerge and require human review. Split-range minor and patch
+updates (`yaml`, `@opentelemetry/api`) open PRs without Dependency Dashboard
+approval, so review and merge those PRs by hand. Use the Dependency Dashboard to
+approve major updates, overrides, and the other held packages. For a Node major,
+review both engine ranges,
+including support for published CLI installs. For `@openclaw/fs-safe`, check
+whether the release adds or removes platforms. Reconcile
+[the CLI manifest](../../apps/cli/package.json) with the loader's native
+packages. PR CI runs the same package guard as release.
 
 Renovate opens PRs immediately once eligible because CI runs on pull requests.
 Check `renovate/artifacts` for lockfile errors and `Validate` for the frozen

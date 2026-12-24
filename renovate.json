@@ -1,56 +1,123 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["github>zaks-io/.github//presets/renovate/v1/automerge#0a5a6ad1496b08ca691886e4b9f9a2550d49cd13"],
+  "automergeSchedule": ["* 8-16 * * 1-4"],
   "minimumReleaseAge": "7 days",
-  "prConcurrentLimit": 2,
-  "automerge": false,
-  "dependencyDashboard": {
-    "enabled": true
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": "7 days"
+  },
+  "lockFileMaintenance": {
+    "automerge": false
   },
   "packageRules": [
     {
+      "description": "Hold login and auth packages for manual review.",
+      "matchPackageNames": [
+        "@workos-inc/node",
+        "@workos/authkit-session",
+        "@workos/authkit-tanstack-react-start",
+        "jose",
+        "iron-webcrypto",
+        "uint8array-extras",
+        "valibot"
+      ],
+      "groupName": null,
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Hold database packages for manual review.",
+      "matchPackageNames": ["drizzle-orm", "drizzle-kit", "postgres", "@electric-sql/pglite", "@drizzle-team/brocli"],
+      "groupName": null,
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Hold patched or security-verifier-pinned packages for manual review.",
+      "matchPackageNames": [
+        "lighthouse",
+        "puppeteer-core",
+        "picomatch",
+        "braces",
+        "diff",
+        "@tanstack/react-start",
+        "@tanstack/react-router"
+      ],
+      "groupName": null,
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Group zod catalog and version-scoped pnpm override updates into one held PR.",
+      "matchPackageNames": ["zod"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "zod",
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Hold zod major updates for manual review.",
+      "matchPackageNames": ["zod"],
       "matchUpdateTypes": ["major"],
+      "groupName": null,
+      "automerge": false,
       "dependencyDashboardApproval": true
     },
     {
-      "matchDepTypes": ["pnpm.overrides", "overrides"],
-      "dependencyDashboardApproval": true
-    },
-    {
-      "matchPackageNames": ["zod", "lighthouse", "puppeteer-core", "picomatch", "braces", "diff", "pnpm"],
-      "dependencyDashboardApproval": true
-    },
-    {
-      "matchPackageNames": ["vitest", "@vitest/**"],
-      "groupName": "Vitest"
-    },
-    {
-      "matchPackageNames": ["@stryker-mutator/**"],
-      "groupName": "Stryker"
-    },
-    {
+      "description": "Group coordinated CLI native packages and hold for platform verification.",
       "matchPackageNames": ["@openclaw/fs-safe*"],
       "groupName": "CLI native packages",
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
-      "matchPackageNames": ["lefthook", "lefthook-*"],
-      "groupName": "Lefthook"
-    },
-    {
+      "description": "Group Cloudflare runtime packages and hold for manual review.",
       "matchPackageNames": ["@cloudflare/workerd-*", "wrangler", "@cloudflare/vite-plugin", "miniflare"],
       "groupName": "Cloudflare runtime",
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     },
     {
-      "matchManagers": ["github-actions"],
+      "description": "Hold Sentry SDK and CLI packages for manual review because new releases can enable new data collection or run in deploy jobs.",
+      "matchPackageNames": ["/^@sentry\\//", "sentry"],
+      "groupName": null,
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Hold packages declared with different ranges or locked at multiple versions across workspace members.",
+      "matchPackageNames": ["@opentelemetry/api", "yaml"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "dependencies to review",
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3
+    },
+    {
+      "description": "Hold jscpd for manual review until upstream restores npm provenance on 4.x releases.",
+      "matchPackageNames": ["jscpd"],
+      "groupName": null,
+      "automerge": false,
+      "prPriority": 0,
+      "prConcurrentLimit": 3,
       "dependencyDashboardApproval": true
     }
   ],
   "statusCheckWhen": {
     "artifactError": "always"
-  },
-  "vulnerabilityAlerts": {
-    "enabled": true
   }
 }

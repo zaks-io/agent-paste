@@ -21,7 +21,7 @@
     "typegen": "wrangler types src/worker-configuration.d.ts --config wrangler.jsonc --env preview"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite": "0.6.1",
     "@types/node": "^24.19.5",
     "typescript": "catalog:",
     "vitest": "catalog:"
@@ -36,7 +36,7 @@
     "@agent-paste/storage": "workspace:*",
     "@agent-paste/tokens": "workspace:*",
     "@agent-paste/worker-runtime": "workspace:*",
-    "@sentry/cloudflare": "^11.27.0",
+    "@sentry/cloudflare": "11.27.0",
     "fflate": "0.8.4",
     "hono": "^4.13.27",
     "zod": "catalog:"

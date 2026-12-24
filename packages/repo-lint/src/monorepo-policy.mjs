@@ -143,6 +143,7 @@ function validateRootGuardrails() {
   const workspace = readWorkspaceConfig();
   const expectedValues = {
     minimumReleaseAge: 10080,
+    minimumReleaseAgeStrict: true,
     blockExoticSubdeps: true,
     trustPolicy: "no-downgrade",
     nodeLinker: "isolated",

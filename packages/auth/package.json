@@ -23,7 +23,7 @@
     "@agent-paste/db": "workspace:*",
     "@agent-paste/tokens": "workspace:*",
     "hono": "^4.13.27",
-    "jose": "^6.2.19"
+    "jose": "6.2.19"
   },
   "devDependencies": {
     "typescript": "catalog:",
