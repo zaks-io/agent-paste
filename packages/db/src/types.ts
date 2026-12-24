@@ -56,14 +56,7 @@ export type HyperdriveBinding = {
 export type WorkspacePlan = "free" | "pro";
 
 export type SubscriptionStatus =
-  | "active"
-  | "trialing"
-  | "past_due"
-  | "canceled"
-  | "unpaid"
-  | "incomplete"
-  | "incomplete_expired"
-  | "paused";
+  "active" | "trialing" | "past_due" | "canceled" | "unpaid" | "incomplete" | "incomplete_expired" | "paused";
 
 export type Workspace = {
   id: string;
@@ -149,12 +142,7 @@ export type AgentAuthDelegation = {
 export type AgentAuthRegistrationType = "identity_assertion" | "anonymous";
 
 export type AgentAuthRegistrationStatus =
-  | "verified"
-  | "pending_step_up"
-  | "anonymous_unclaimed"
-  | "anonymous_claim_pending"
-  | "anonymous_claiming"
-  | "revoked";
+  "verified" | "pending_step_up" | "anonymous_unclaimed" | "anonymous_claim_pending" | "anonymous_claiming" | "revoked";
 
 export type AgentAuthRegistration = {
   id: string;
@@ -392,10 +380,7 @@ export type RevisionReconstructionResult = {
 };
 
 export type RevisionReconstructionConflictReason =
-  | "parse_error"
-  | "base_hash_mismatch"
-  | "apply_failed"
-  | "result_hash_mismatch";
+  "parse_error" | "base_hash_mismatch" | "apply_failed" | "result_hash_mismatch";
 
 export class RevisionReconstructionConflict extends Error {
   readonly name = "RevisionReconstructionConflict";

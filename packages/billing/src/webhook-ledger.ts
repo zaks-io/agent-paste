@@ -1,9 +1,7 @@
 import type { SqlExecutor } from "@agent-paste/commands";
 
 export type StripeWebhookEventClaim =
-  | { status: "claimed"; processingStartedAt: string }
-  | { status: "processed" }
-  | { status: "in_progress" };
+  { status: "claimed"; processingStartedAt: string } | { status: "processed" } | { status: "in_progress" };
 
 export const STRIPE_WEBHOOK_EVENT_CLAIM_LEASE_MS = 5 * 60 * 1000;
 
