@@ -314,6 +314,7 @@ jobs:
   forked-pr:
     name: Skip Forked PR
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     if: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
       - name: Explain skip
