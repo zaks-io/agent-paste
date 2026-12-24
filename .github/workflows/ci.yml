@@ -91,34 +91,28 @@ jobs:
           gitleaks git --no-banner --redact --config .gitleaks.toml --exit-code 1 \
             --log-opts="${BASE_SHA}..${HEAD_SHA}"
 
-  validate:
-    name: Validate
-    # Always runs so the required check always reports. On docs-only PRs the
-    # `code` filter is false and every heavy step below is skipped, so the job
-    # is a fast green no-op; on push to main it runs in full.
+  check:
+    name: Build, typecheck, and test
     needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
-      RUN_CODE: ${{ needs.changes.outputs.code == 'true' }}
+      # Match lefthook.yml's AP-497 concurrency caps so 4-vCPU GitHub-hosted
+      # runners do not starve PGlite hooks during parallel coverage runs.
+      TURBO_CONCURRENCY: "4"
+      VITEST_MAX_WORKERS: "2"
 
     steps:
-      - name: Docs-only short-circuit
-        if: ${{ env.RUN_CODE != 'true' }}
-        run: echo "Docs-only change; skipping build/verify/coverage."
-
       - name: Checkout
-        if: ${{ env.RUN_CODE == 'true' }}
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           fetch-depth: 0
 
       - name: Setup pnpm
-        if: ${{ env.RUN_CODE == 'true' }}
         uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v6.0.8
 
       - name: Setup Node
-        if: ${{ env.RUN_CODE == 'true' }}
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version-file: .nvmrc
@@ -127,11 +121,9 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        if: ${{ env.RUN_CODE == 'true' }}
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
 
       - name: Restore Turbo local cache
-        if: ${{ env.RUN_CODE == 'true' }}
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
         with:
           path: .turbo/cache
@@ -141,7 +133,6 @@ jobs:
             ${{ runner.os }}-turbo-
 
       - name: Verify dependency guardrails
-        if: ${{ env.RUN_CODE == 'true' }}
         run: |
           test "$(tr -d '[:space:]' < .nvmrc)" = "$(tr -d '[:space:]' < .node-version)"
           test "$(pnpm config get engine-strict)" = "true"
@@ -149,7 +140,6 @@ jobs:
           test "$(pnpm config get nodeLinker)" = "isolated"
 
       - name: Verify Turbo cache guardrails
-        if: ${{ env.RUN_CODE == 'true' }}
         run: |
           node -e '
             const fs = require("node:fs");
@@ -160,7 +150,7 @@ jobs:
           '
 
       - name: Report Turbo remote cache mode
-        if: ${{ env.RUN_CODE == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           missing=0
           for name in TURBO_TOKEN TURBO_TEAM TURBO_REMOTE_CACHE_SIGNATURE_KEY; do
@@ -174,20 +164,36 @@ jobs:
           fi
 
       - name: Validate
-        if: ${{ env.RUN_CODE == 'true' }}
         run: pnpm verify
+
+      # Force an uncached build of every workspace package and deployable app so a
+      # stale Turbo cache entry cannot mask a broken dependency or bundler change.
+      - name: Build all deployables (uncached)
+        run: pnpm exec turbo run build --force
+
+      # Exercise Wrangler's real production bundling for every Worker without
+      # requiring Cloudflare credentials.
+      - name: Bundle production Workers (dry-run)
+        run: |
+          set -euo pipefail
+          outdir="$(mktemp -d)"
+          trap 'rm -rf "$outdir"' EXIT
+          for app in stream api upload content jobs mcp apex; do
+            pnpm --filter "@agent-paste/$app" exec wrangler deploy \
+              --config wrangler.jsonc --env production --dry-run --outdir "$outdir/$app"
+          done
+          CLOUDFLARE_ENV=production pnpm --filter "@agent-paste/web" build
+          CLOUDFLARE_ENV=production pnpm --filter "@agent-paste/web" exec wrangler deploy --dry-run --outdir "$outdir/web"
 
       # Cross-Worker local harness smoke (in-memory MVP; no Docker/Postgres). Catches
       # regressions in publish/read/delete and ephemeral claim that unit tests miss.
       - name: Local smoke
-        if: ${{ env.RUN_CODE == 'true' }}
         run: pnpm smoke:local
 
       # Real intra-file patch reconstruction through the in-memory harness (ADR 0089
       # stage 4): the unit tests use a fake reconstructor, so this is the only check
       # that exercises real decrypt -> apply diff -> hash-verify -> re-encrypt -> serve.
       - name: Local patch smoke
-        if: ${{ env.RUN_CODE == 'true' }}
         run: pnpm smoke:local:patch
 
       # The OpenAPI specs are validated by the release security attestation
@@ -196,7 +202,6 @@ jobs:
       # trips checkov cannot merge green. The advisory CVE scanners stay out of
       # PR CI so a fresh upstream advisory cannot block unrelated PRs.
       - name: Attest OpenAPI specs (checkov)
-        if: ${{ env.RUN_CODE == 'true' }}
         run: >
           docker run --rm
           -v "$PWD:/repo"
@@ -208,11 +213,10 @@ jobs:
           --compact
 
       - name: Coverage
-        if: ${{ env.RUN_CODE == 'true' }}
         run: pnpm test:coverage
 
       - name: Upload coverage artifact
-        if: ${{ always() && env.RUN_CODE == 'true' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: coverage
@@ -282,3 +286,68 @@ jobs:
           TURBO_TEAM: ${{ vars.TURBO_TEAM }}
           TURBO_REMOTE_CACHE_SIGNATURE_KEY: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
         run: pnpm smoke:ci:postgres
+
+  validate:
+    name: Validate
+    # Required check in the Production ruleset. Always runs so GitHub can never
+    # treat a skipped required job as passed when any upstream job fails, times
+    # out, is cancelled, or is unexpectedly skipped.
+    needs:
+      - changes
+      - secrets
+      - check
+      - postgres-smoke
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      EVENT_NAME: ${{ github.event_name }}
+      CHANGES_RESULT: ${{ needs.changes.result }}
+      CODE_CHANGED: ${{ needs.changes.outputs.code }}
+      SECRETS_RESULT: ${{ needs.secrets.result }}
+      CHECK_RESULT: ${{ needs.check.result }}
+      POSTGRES_RESULT: ${{ needs.postgres-smoke.result }}
+
+    steps:
+      - name: Enforce required job outcomes
+        run: |
+          set -euo pipefail
+          echo "event=$EVENT_NAME changes=$CHANGES_RESULT code=$CODE_CHANGED secrets=$SECRETS_RESULT check=$CHECK_RESULT postgres-smoke=$POSTGRES_RESULT"
+
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::Detect changes did not succeed ($CHANGES_RESULT)"
+            exit 1
+          fi
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            if [ "$SECRETS_RESULT" != "success" ]; then
+              echo "::error::Secret scan did not succeed ($SECRETS_RESULT)"
+              exit 1
+            fi
+          elif [ "$SECRETS_RESULT" != "skipped" ] && [ "$SECRETS_RESULT" != "success" ]; then
+            echo "::error::Secret scan ended unexpectedly ($SECRETS_RESULT)"
+            exit 1
+          fi
+
+          if [ "$CODE_CHANGED" = "true" ]; then
+            if [ "$CHECK_RESULT" != "success" ]; then
+              echo "::error::Build, typecheck, and test did not succeed ($CHECK_RESULT)"
+              exit 1
+            fi
+            if [ "$POSTGRES_RESULT" != "success" ]; then
+              echo "::error::Postgres smoke did not succeed ($POSTGRES_RESULT)"
+              exit 1
+            fi
+          elif [ "$CODE_CHANGED" = "false" ]; then
+            if [ "$EVENT_NAME" != "pull_request" ]; then
+              echo "::error::Non-PR event unexpectedly marked docs-only"
+              exit 1
+            fi
+            if [ "$CHECK_RESULT" != "skipped" ] || [ "$POSTGRES_RESULT" != "skipped" ]; then
+              echo "::error::Docs-only PR expected skipped code jobs (check=$CHECK_RESULT, postgres-smoke=$POSTGRES_RESULT)"
+              exit 1
+            fi
+          else
+            echo "::error::Unexpected changes.outputs.code value: '$CODE_CHANGED'"
+            exit 1
+          fi

@@ -37,6 +37,7 @@ describe(`upload session CHECK migration (${databaseUrl ? "PostgreSQL" : "PGlite
       await execute(`create schema ${schema}; set search_path to ${schema}`);
     } else {
       const client = new PGlite();
+      await client.waitReady;
       execute = async (query) => {
         await client.exec(query);
       };
